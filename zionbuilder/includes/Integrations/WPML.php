@@ -65,9 +65,9 @@ class WPML implements IBaseIntegration {
 	/**
 	 * Sets the proper post id for polylang translated pages
 	 *
-	 * @param string $post_id The preview content
+	 * @param int $post_id The post id
 	 *
-	 * @return string The preview content
+	 * @return int The translated post id
 	 */
 	public function change_post_id( $post_id ) {
 		$post_type       = get_post_type( $post_id );

@@ -153,7 +153,13 @@ class Manager {
 		$elements_config = [];
 
 		foreach ( $this->get_elements() as $element_instance ) {
-			$elements_config[] = $element_instance->internal_get_config_for_editor();
+			/**
+			 * Filters the editor config of an element.
+			 *
+			 * @param array   $config
+			 * @param Element $element_instance
+			 */
+			$elements_config[] = apply_filters( 'zionbuilder/elements/editor_config', $element_instance->internal_get_config_for_editor(), $element_instance );
 		}
 
 		return $elements_config;
@@ -257,6 +263,14 @@ class Manager {
 	 * @return boolean|Element Element instance with data or false in case the element instance couldn't be created
 	 */
 	public function get_element_instance_with_data( $data ) {
+		// Lets plugins resolve an element's data before it is built (Pro: a global element instance takes its
+		// global's type, options and children)
+		$data = apply_filters( 'zionbuilder/elements/element_data', $data );
+
+		if ( ! is_array( $data ) || empty( $data['element_type'] ) ) {
+			return false;
+		}
+
 		$element_instance = $this->get_element_instance( $data['element_type'] );
 
 		if ( false !== $element_instance ) {

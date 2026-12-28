@@ -205,7 +205,6 @@ class LocalGoogleFonts {
 		$response    = wp_remote_get( $url );
 
 		if ( is_wp_error( $response ) ) {
-			// TODO: add a general error system in both frontend and admin
 			// phpcs:ignore WordPress.PHP.DevelopmentFunctions
 			error_log( '[ZionBuilder local google fonts] ' . $response->get_error_message() );
 			return [];
@@ -250,7 +249,7 @@ class LocalGoogleFonts {
 			$type      = $extension === 'ttf' ? 'truetype' : $extension;
 			$return   .= "	url( '{$url}' ) format( '{$type}' ){$delimiter}\n";
 
-			$i++;
+			++$i;
 		}
 
 		return $return;
@@ -260,5 +259,4 @@ class LocalGoogleFonts {
 		$cache_directory = self::get_cache_directory();
 		return FileSystem::get_file_system()->delete( $cache_directory['path'], true );
 	}
-
 }

@@ -1,10 +1,1 @@
-(function() {
-  "use strict";
-  document.addEventListener("click", function(event) {
-    const element = event.target;
-    if (element && element.classList.contains("zb-el-alert__closeIcon")) {
-      const alert = element.closest(".zb-el-alert");
-      alert ? alert.style.display = "none" : null;
-    }
-  });
-})();
+(function(){"use strict";const c='a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';document.addEventListener("click",function(s){const t=s.target?.closest?.(".zb-el-alert__closeIcon");if(t){const n=t.closest(".zb-el-alert");if(n){const l=n.contains(document.activeElement),o=Array.from(document.querySelectorAll(c)).filter(e=>e!==t&&!n.contains(e)),a=o.findIndex(e=>t.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING);if(n.style.display="none",l){const e=o[a]||o[o.length-1];e?e.focus():t.blur()}}}})})();

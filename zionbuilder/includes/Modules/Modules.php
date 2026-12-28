@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Handles all page templates provided by the Zion Builder plugin
  */
 class Modules {
-    public function __construct() {
-        new SmoothScroll();
-    }
+	public function __construct() {
+		new SmoothScroll();
+	}
 }

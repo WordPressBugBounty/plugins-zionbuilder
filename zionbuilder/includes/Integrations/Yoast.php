@@ -3,7 +3,6 @@
 namespace ZionBuilder\Integrations;
 
 use ZionBuilder\Plugin;
-use ZionBuilder\CommonJS;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -68,9 +67,9 @@ class Yoast implements IBaseIntegration {
 			wp_localize_script(
 				'zb-yoast',
 				'zb_yoast_data',
-				array(
+				[
 					'page_content' => $this->get_page_content( $post->ID ),
-				)
+				]
 			);
 		}
 	}

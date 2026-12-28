@@ -91,7 +91,7 @@ class DownloadArchive extends RestApiController {
 		$nonce     = $request->get_param( 'nonce' ) ? $request->get_param( 'nonce' ) : false;
 
 		if ( ! $file_name || ! $nonce ) {
-			return new \WP_Error( 'Bad request', esc_html__( 'Invalid nonce or filename', 'zionbuilder' ), [ 'status' => '400' ] );
+			return new \WP_Error( 'bad_request', esc_html__( 'Invalid nonce or filename', 'zionbuilder' ), [ 'status' => '400' ] );
 		}
 
 		$import_export = Plugin::instance()->import_export;

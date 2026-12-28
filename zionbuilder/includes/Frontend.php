@@ -64,7 +64,6 @@ class Frontend {
 
 		// Allow others to add their own areas
 		do_action( 'zionbuilder/frontend/after_init', $this );
-
 	}
 
 	public function prepare_content_for_post_id( $post_id ) {

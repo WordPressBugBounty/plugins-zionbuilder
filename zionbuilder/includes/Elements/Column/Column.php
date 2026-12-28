@@ -188,6 +188,7 @@ class Column extends Element {
 				'default'     => 'div',
 				'description' => esc_html__( 'Select the HTML tag to use for this element. If you want to add a custom tag, make sure to only use letters and numbers', 'zionbuilder' ),
 				'title'       => esc_html__( 'HTML tag', 'zionbuilder' ),
+				'layout'      => 'inline',
 				'addable'     => true,
 				'filterable'  => true,
 				'options'     => [
@@ -248,7 +249,8 @@ class Column extends Element {
 		$options->add_option(
 			'inner_content_column_alignment_horizontal',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content horizontal alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content horizontal alignment', 'zionbuilder' ),
 				'show_responsive_buttons' => true,
@@ -292,10 +294,10 @@ class Column extends Element {
 		$options->add_option(
 			'inner_content_column_alignment_vertical',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content vertical alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content vertical alignment', 'zionbuilder' ),
-				'columns'                 => 5,
 				'show_responsive_buttons' => true,
 				'sync'                    => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.justify-content',
 				'options'                 => [
@@ -306,7 +308,7 @@ class Column extends Element {
 					],
 					[
 						'name' => __( 'Center', 'zionbuilder' ),
-						'id'   => 'Center',
+						'id'   => 'center',
 						'icon' => 'align-center',
 					],
 					[
@@ -336,7 +338,8 @@ class Column extends Element {
 		$options->add_option(
 			'inner_content_row_alignment_horizontal',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content horizontal alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content horizontal alignment', 'zionbuilder' ),
 				'show_responsive_buttons' => true,
@@ -380,10 +383,10 @@ class Column extends Element {
 		$options->add_option(
 			'inner_content_row_alignment_vertical',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content vertical alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content vertical alignment', 'zionbuilder' ),
-				'columns'                 => 5,
 				'show_responsive_buttons' => true,
 				'sync'                    => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.align-items',
 				'options'                 => [
@@ -425,8 +428,8 @@ class Column extends Element {
 		$options->add_option(
 			'flex-wrap',
 			[
-				'type'        => 'custom_selector',
-				'grow'        => '5',
+				'type'        => 'select',
+				'layout'      => 'inline',
 				'title'       => esc_html__( 'Wrap content', 'zionbuilder' ),
 				'description' => esc_html__( 'If you choose to wrap the content, all inner elements will be placed on a new line if there is no space for them on the same line.', 'zionbuilder' ),
 				'options'     => [
@@ -441,7 +444,6 @@ class Column extends Element {
 					[
 						'name' => esc_html__( 'wrap-reverse', 'zionbuilder' ),
 						'id'   => 'wrap-reverse',
-						'icon' => 'reverse',
 					],
 				],
 				'sync'        => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.flex-wrap',
@@ -453,15 +455,15 @@ class Column extends Element {
 			[
 				'type'      => 'panel_accordion',
 				'title'     => __( 'Shape Dividers', 'zionbuilder' ),
-				'collapsed' => true,
+				'collapsed' => false,
 			]
 		);
 
 		$shape_dividers->add_option(
 			'shapes',
 			[
-				'type'  => 'shape_dividers',
-				'title' => __( 'Add a mask to your element', 'zionbuilder' ),
+				'type'       => 'shape_dividers',
+				'show_title' => false,
 			]
 		);
 	}

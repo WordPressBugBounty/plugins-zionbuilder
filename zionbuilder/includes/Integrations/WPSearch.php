@@ -53,11 +53,11 @@ class WPSearch implements IBaseIntegration {
 	/**
 	 * Update search query
 	 *
-	 * @param WP_Query $query The WP_Query instance
+	 * @param \WP_Query $query The WP_Query instance
 	 */
 	public function update_search_query( $query ) {
-		$canSearch = ( ! is_admin() && $query->is_main_query() && is_search() );
-		if ( $canSearch ) {
+		$can_search = ( ! is_admin() && $query->is_main_query() && is_search() );
+		if ( $can_search ) {
 			add_filter( 'posts_join', [ $this, 'search_join' ] );
 			add_filter( 'posts_where', [ $this, 'search_where' ] );
 			add_filter( 'posts_distinct', [ $this, 'search_distinct' ] );

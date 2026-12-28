@@ -25,7 +25,16 @@ class Responsive {
 	}
 
 	public static function save_breakpoints( $breakpoints = [] ) {
-		return update_option( self::SETTINGS_OPTION_KEY, wp_json_encode( $breakpoints ) );
+		$updated = update_option( self::SETTINGS_OPTION_KEY, wp_json_encode( $breakpoints ) );
+
+		// Cached post CSS contains the breakpoint media queries
+		if ( $updated ) {
+			self::$cached_devices                     = null;
+			self::$responsive_devices_as_device_width = null;
+			Assets::delete_all_cache();
+		}
+
+		return $updated;
 	}
 
 	public static function get_default_breakpoints() {
@@ -96,7 +105,7 @@ class Responsive {
 			// Sort by width
 			uasort(
 				$breakpoints,
-				function( $a, $b ) {
+				function ( $a, $b ) {
 					return ( $a > $b ) ? -1 : 1;
 				}
 			);
@@ -115,7 +124,7 @@ class Responsive {
 		// Reverse sort breakpoints
 		uasort(
 			$breakpoints,
-			function( $a, $b ) {
+			function ( $a, $b ) {
 				return ( $a > $b ) ? 1 : -1;
 			}
 		);
@@ -134,7 +143,7 @@ class Responsive {
 		// Sort again in normal order
 		uasort(
 			$mobile_first_breakpoints,
-			function( $a, $b ) {
+			function ( $a, $b ) {
 				return ( $a > $b ) ? -1 : 1;
 			}
 		);

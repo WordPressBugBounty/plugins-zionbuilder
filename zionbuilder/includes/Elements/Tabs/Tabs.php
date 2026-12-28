@@ -188,7 +188,6 @@ class Tabs extends Element {
 		// Using helper methods will go through caching policy
 		$this->enqueue_editor_script( Plugin::instance()->scripts->get_script_url( 'elements/Tabs/editor', 'js' ) );
 		wp_enqueue_script( 'zb-element-tabs', Plugin::instance()->scripts->get_script_url( 'elements/Tabs/frontend', 'js' ), [], Plugin::instance()->get_version(), true );
-
 	}
 
 	/**

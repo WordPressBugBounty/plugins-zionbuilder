@@ -75,7 +75,7 @@ class Text extends Element {
 				'description' => esc_html__( 'Set the desired content for this element', 'zionbuilder' ),
 				'title'       => esc_html__( 'Content', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Enter text', 'zionbuilder' ),
-				'default'     => sprintf( '<p>%s</p>', __( 'Just a sample text from heading element.', 'zionbuilder' ) ),
+				'default'     => sprintf( '<p>%s</p>', __( 'Just a sample text.', 'zionbuilder' ) ),
 			]
 		);
 	}

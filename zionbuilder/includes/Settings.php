@@ -30,6 +30,7 @@ class Settings {
 	private static $default_options = [
 		'allowed_post_types' => [ 'post', 'page' ],
 		'performance'        => [
+			'selector_mode'          => 'class',
 			'disable_jquery_migrate' => true,
 			'disable_emojis'         => true,
 			'disable_normalize_css'  => true,
@@ -54,12 +55,12 @@ class Settings {
 	 * Returns a value from DB
 	 *
 	 * @param string $setting_key
-	 * @param mixed  $default     The default value to return if no value was saved for the requested option
+	 * @param mixed  $default_value     The default value to return if no value was saved for the requested option
 	 *
 	 * @return null|mixed
 	 */
-	public static function get_value( $setting_key, $default = null ) {
-		return self::get_value_from_path( $setting_key, $default );
+	public static function get_value( $setting_key, $default_value = null ) {
+		return self::get_value_from_path( $setting_key, $default_value );
 	}
 
 	/**
@@ -82,11 +83,11 @@ class Settings {
 	 * Returns a saved value from the model
 	 *
 	 * @param string $path The path to the requested option value
-	 * @param mixed $default The return value in case a saved one is not available
+	 * @param mixed $default_value The return value in case a saved one is not available
 	 *
 	 * @return mixed|null The saved value. In case the value is not saved, null is returned
 	 */
-	public static function get_value_from_path( $path = '', $default = null ) {
+	public static function get_value_from_path( $path = '', $default_value = null ) {
 		$path_locations = explode( '.', $path );
 		$active_model   = self::get_all_values();
 		$paths_count    = count( $path_locations );
@@ -94,7 +95,7 @@ class Settings {
 
 		foreach ( $path_locations as $path_location ) {
 			if ( ! is_array( $active_model ) || ! array_key_exists( $path_location, $active_model ) ) {
-				return $default;
+				return $default_value;
 			}
 
 			if ( $i === $paths_count ) {
@@ -102,10 +103,10 @@ class Settings {
 			}
 
 			$active_model = $active_model[$path_location];
-			$i++;
+			++$i;
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 	/**
@@ -152,7 +153,13 @@ class Settings {
 	 * @return mixed|null
 	 */
 	public static function get_allowed_post_types() {
-		return self::get_value( 'allowed_post_types' );
+		$value = self::get_value( 'allowed_post_types' );
+
+		if ( ! is_array( $value ) || empty( $value ) ) {
+			return self::$default_options['allowed_post_types'];
+		}
+
+		return $value;
 	}
 
 	/**
@@ -188,16 +195,5 @@ class Settings {
 	 */
 	public static function get_global_colors() {
 		return self::get_value( 'global_colors' );
-	}
-
-	/**
-	 * Get global gradients
-	 *
-	 * Returns saved global gradients
-	 *
-	 * @return array
-	 */
-	public static function get_global_gradients() {
-		return self::get_value( 'global_gradients' );
 	}
 }

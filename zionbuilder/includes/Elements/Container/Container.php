@@ -4,7 +4,6 @@ namespace ZionBuilder\Elements\Container;
 
 use ZionBuilder\Elements\Element;
 use ZionBuilder\Plugin;
-use ZionBuilder\Options\Schemas\StyleOptions;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -156,7 +155,6 @@ class Container extends Element {
 			[
 				'type'        => 'custom_selector',
 				'title'       => __( 'Display', 'zionbuilder' ),
-				'description' => __( 'Display css properties', 'zionbuilder' ),
 				'columns'     => 3,
 				'default'     => 'flex',
 				'search_tags' => [ 'flex', 'block', 'inline', 'none' ],
@@ -199,6 +197,7 @@ class Container extends Element {
 				'type'       => 'panel_accordion',
 				'title'      => __( 'Flexbox container options', 'zionbuilder' ),
 				'collapsed'  => true,
+				'popover'    => true,
 				'dependency' => [
 					[
 						'option' => 'display',
@@ -254,10 +253,12 @@ class Container extends Element {
 					[
 						'name' => __( 'vertical', 'zionbuilder' ),
 						'id'   => 'column',
+						'icon' => 'vertical',
 					],
 					[
 						'name' => __( 'horizontal', 'zionbuilder' ),
 						'id'   => 'row',
+						'icon' => 'horizontal',
 					],
 				],
 				'title'   => __( 'Flex direction', 'zionbuilder' ),
@@ -288,6 +289,7 @@ class Container extends Element {
 				'type'        => 'custom_selector',
 				'title'       => __( 'Align items', 'zionbuilder' ),
 				'description' => __( 'Set align items', 'zionbuilder' ),
+				'columns'     => 5,
 				'options'     => [
 					[
 						'name' => __( 'flex-start', 'zionbuilder' ),
@@ -362,6 +364,7 @@ class Container extends Element {
 			[
 				'type'        => 'custom_selector',
 				'grow'        => '5',
+				'columns'     => 3,
 				'title'       => __( 'Wrap', 'zionbuilder' ),
 				'description' => __( 'Set wrap for element', 'zionbuilder' ),
 				'options'     => [
@@ -389,7 +392,7 @@ class Container extends Element {
 				'type'        => 'custom_selector',
 				'title'       => __( 'Align content', 'zionbuilder' ),
 				'description' => __( 'Set align content', 'zionbuilder' ),
-				'columns'     => 5,
+				'columns'     => 6,
 				'options'     => [
 					[
 						'name' => __( 'flex-start', 'zionbuilder' ),
@@ -432,6 +435,7 @@ class Container extends Element {
 				'type'       => 'panel_accordion',
 				'title'      => __( 'Flexbox child options', 'zionbuilder' ),
 				'collapsed'  => true,
+				'popover'    => true,
 				'dependency' => [
 					[
 						'option' => 'display',
@@ -478,6 +482,7 @@ class Container extends Element {
 				'title'       => __( 'Align self', 'zionbuilder' ),
 				'description' => __( 'Set align self', 'zionbuilder' ),
 				'sync'        => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.align-self',
+				'columns'     => 5,
 				'options'     => [
 					[
 						'name' => __( 'flex-start', 'zionbuilder' ),
@@ -549,12 +554,77 @@ class Container extends Element {
 		);
 
 		$spacing_group->add_group(
+			'margin',
+			[
+				'type'        => 'box_model',
+				'title'       => esc_html__( 'Margin', 'zionbuilder' ),
+				'description' => esc_html__( 'Choose the desired margin for this element.', 'zionbuilder' ),
+				'sync'        => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default',
+				'min'         => -99999,
+				'max'         => 99999,
+				'dimensions'  => [
+					[
+						'name'     => esc_html__( 'top', 'zionbuilder' ),
+						'icon'     => 'margin-top',
+						'id'       => 'margin-top',
+						'opposite' => 'margin-bottom',
+					],
+					[
+						'name'     => esc_html__( 'bottom', 'zionbuilder' ),
+						'icon'     => 'margin-bottom',
+						'id'       => 'margin-bottom',
+						'opposite' => 'margin-top',
+					],
+					[
+						'name'     => esc_html__( 'left', 'zionbuilder' ),
+						'icon'     => 'margin-left',
+						'id'       => 'margin-left',
+						'opposite' => 'margin-right',
+					],
+					[
+						'name'     => esc_html__( 'right', 'zionbuilder' ),
+						'icon'     => 'margin-right',
+						'id'       => 'margin-right',
+						'opposite' => 'margin-left',
+					],
+				],
+			]
+		);
+
+		$spacing_group->add_group(
 			'padding',
 			[
-				'type'        => 'spacing',
-				'title'       => esc_html__( 'Margin & padding', 'zionbuilder' ),
-				'description' => esc_html__( 'Choose the desired margin and padding for this element.', 'zionbuilder' ),
+				'type'        => 'box_model',
+				'title'       => esc_html__( 'Padding', 'zionbuilder' ),
+				'description' => esc_html__( 'Choose the desired padding for this element.', 'zionbuilder' ),
 				'sync'        => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default',
+				'min'         => 0,
+				'dimensions'  => [
+					[
+						'name'     => esc_html__( 'top', 'zionbuilder' ),
+						'icon'     => 'padding-top',
+						'id'       => 'padding-top',
+						'opposite' => 'padding-bottom',
+					],
+					[
+						'name'     => esc_html__( 'bottom', 'zionbuilder' ),
+						'icon'     => 'padding-bottom',
+						'id'       => 'padding-bottom',
+						'opposite' => 'padding-top',
+					],
+					[
+						'name'     => esc_html__( 'left', 'zionbuilder' ),
+						'icon'     => 'padding-left',
+						'id'       => 'padding-left',
+						'opposite' => 'padding-right',
+					],
+					[
+						'name'     => esc_html__( 'right', 'zionbuilder' ),
+						'icon'     => 'padding-right',
+						'id'       => 'padding-right',
+						'opposite' => 'padding-left',
+					],
+				],
 			]
 		);
 

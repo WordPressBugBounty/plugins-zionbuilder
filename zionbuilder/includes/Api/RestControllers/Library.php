@@ -4,7 +4,9 @@ namespace ZionBuilder\Api\RestControllers;
 
 use WP_REST_Request;
 use ZionBuilder\Api\RestApiController;
+use ZionBuilder\Permissions;
 use ZionBuilder\Plugin;
+use ZionBuilder\Library\Sources\LocalSource;
 use ZionBuilder\Templates;
 use ZionBuilder\Post\TemplatePostType;
 
@@ -32,7 +34,6 @@ class Library extends RestApiController {
 	 * @var string
 	 */
 	protected $base = 'library';
-
 
 	/**
 	 * Register routes
@@ -234,27 +235,7 @@ class Library extends RestApiController {
 				'schema' => [ $this, 'get_public_item_schema' ],
 			]
 		);
-
 	}
-
-
-	/**
-	 * Checks if a given request has access to read a post.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request full details about the request
-	 *
-	 * @return \WP_Error|bool true if the request has read access for the item, WP_Error object otherwise
-	 */
-	public function get_item_permissions_check( $request ) {
-		if ( ! $this->userCan( $request ) ) {
-			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
-		}
-
-		return true;
-	}
-
 
 	/**
 	 * Checks to see if the response is not a \WP_Error
@@ -265,13 +246,24 @@ class Library extends RestApiController {
 	 */
 	public function validate_and_send_response( $response ) {
 		if ( is_wp_error( $response ) ) {
-			$response->add_data( [ 'status' => 400 ] );
+			$data = $response->get_error_data();
+
+			if ( ! is_array( $data ) || empty( $data['status'] ) ) {
+				$response->add_data( [ 'status' => 400 ] );
+			}
+
 			return $response;
 		}
 
 		return rest_ensure_response( $response );
 	}
 
+	/**
+	 * @return \WP_Error
+	 */
+	private function get_item_not_found_error() {
+		return new \WP_Error( 'post_not_found', __( 'Your post id could not be found!', 'zionbuilder' ), [ 'status' => 404 ] );
+	}
 
 	/**
 	 * Returns the list of Library sources
@@ -281,7 +273,6 @@ class Library extends RestApiController {
 	public function get_sources() {
 		return rest_ensure_response( Plugin::instance()->library->get_sources() );
 	}
-
 
 	/**
 	 * Returns a single source
@@ -299,7 +290,6 @@ class Library extends RestApiController {
 
 		return rest_ensure_response( $library );
 	}
-
 
 	/**
 	 * Returns the source items
@@ -349,7 +339,13 @@ class Library extends RestApiController {
 			return new \WP_Error( 'rest_forbidden', esc_html__( 'No library found that matches your request.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
 		}
 
-		return $this->validate_and_send_response( $library->get_items_and_categories() );
+		return $this->validate_and_send_response(
+			$library->get_items_and_categories(
+				[
+					'refresh' => (bool) $request->get_param( 'refresh' ),
+				]
+			)
+		);
 	}
 
 	public function create_item( $request ) {
@@ -400,7 +396,6 @@ class Library extends RestApiController {
 		return $this->validate_and_send_response( $library->get_item( $template_id ) );
 	}
 
-
 	/**
 	 * Returns a single template configuration
 	 *
@@ -416,6 +411,10 @@ class Library extends RestApiController {
 		}
 
 		$template_id = $request->get_param( 'template_id' );
+
+		if ( ! $library instanceof LocalSource || ! $library->can_read_item( $template_id ) ) {
+			return $this->get_item_not_found_error();
+		}
 
 		// retrieves the template data
 		$post_instance = Plugin::$instance->post_manager->get_post_instance( $template_id );
@@ -433,14 +432,16 @@ class Library extends RestApiController {
 			$template_name = 'export';
 		}
 
-		$template_name = sanitize_file_name( $template_name );
+		// The package keeps the readable title; only the zip file name is sanitized
+		$template_title = $template_name;
+		$template_name  = sanitize_file_name( $template_name );
 
 		$export = Plugin::instance()->import_export->export_template(
 			$template_name,
 			apply_filters(
 				'zionbuilder/templates/export',
 				[
-					'template_name' => $template_name,
+					'template_name' => $template_title,
 					'template_type' => $template_type,
 					'template_data' => $template_data,
 				],
@@ -461,7 +462,6 @@ class Library extends RestApiController {
 		return $download;
 	}
 
-
 	/**
 	 * Deletes a template from source
 	 *
@@ -477,7 +477,26 @@ class Library extends RestApiController {
 		}
 
 		$template_id = $request->get_param( 'template_id' );
-		$result      = wp_delete_post( $template_id, true );
+
+		if ( ! $library instanceof LocalSource || $library->get_item_post_type() !== get_post_type( $template_id ) ) {
+			return $this->get_item_not_found_error();
+		}
+
+		if ( ! current_user_can( 'delete_post', $template_id ) ) {
+			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to delete this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
+		}
+
+		/*
+		 * Lets a source refuse the delete by returning a WP_Error (Pro refuses to delete a global
+		 * element that pages still use). Receives true, the item id and the library source.
+		 */
+		$can_delete = apply_filters( 'zionbuilder/library/can_delete_item', true, $template_id, $library );
+
+		if ( is_wp_error( $can_delete ) ) {
+			return $can_delete;
+		}
+
+		$result = wp_delete_post( $template_id, true );
 
 		if ( ! $result ) {
 			return new \WP_Error( 'rest_cannot_delete', __( 'The template cannot be deleted.', 'zionbuilder' ), [ 'status' => 500 ] );
@@ -502,14 +521,23 @@ class Library extends RestApiController {
 
 		$item_builder_data = $library->insert_item( $request->get_param( 'template_id' ) );
 		if ( is_wp_error( $item_builder_data ) ) {
-			$item_builder_data->add_data( [ 'status' => 400 ] );
+			$data = $item_builder_data->get_error_data();
+
+			if ( ! is_array( $data ) || empty( $data['status'] ) ) {
+				$item_builder_data->add_data( [ 'status' => 400 ] );
+			}
+
 			return $item_builder_data;
 		}
 
+		// Classes and variables the item brought (sources that import packages)
 		return rest_ensure_response(
-			[
-				'template_data' => $item_builder_data,
-			]
+			array_merge(
+				[
+					'template_data' => $item_builder_data,
+				],
+				$library->get_insert_dependencies()
+			)
 		);
 	}
 
@@ -529,7 +557,7 @@ class Library extends RestApiController {
 			$template_instance = Plugin::$instance->post_manager->get_post_instance( $template_id );
 
 			// check if the id is valid
-			if ( ! $template_instance || ! $template_instance instanceof TemplatePostType ) {
+			if ( ! $template_instance || ! $template_instance instanceof TemplatePostType || ! Permissions::can_read_post( $template_id ) ) {
 				return new \WP_Error( 'post_not_found', __( 'Your post id could not be found!', 'zionbuilder' ) );
 			}
 
@@ -539,7 +567,6 @@ class Library extends RestApiController {
 				$template_instance->set_failed_thumbnail_generation_status( true );
 			}
 
-			// TODO: show error message in case it failed
 			return rest_ensure_response( $template_instance->get_data_for_api() );
 		}
 
@@ -563,10 +590,11 @@ class Library extends RestApiController {
 		$files = $request->get_file_params();
 
 		if ( empty( $files['file'] ) ) {
-			return new \WP_Error( 'Import failed!', __( 'Your file is empty or invalid', 'zionbuilder' ) );
+			return new \WP_Error( 'import_failed', __( 'Your file is empty or invalid', 'zionbuilder' ) );
 		}
 
-		$template_id = Plugin::instance()->import_export->import_template( $files );
+		$import_export = Plugin::instance()->import_export;
+		$template_id   = $import_export->import_template( $files );
 
 		if ( is_wp_error( $template_id ) ) {
 			$template_id->add_data( [ 'status' => 400 ] );
@@ -581,7 +609,8 @@ class Library extends RestApiController {
 			return new \WP_Error( 'post_not_found', __( 'Your post id could not be found!', 'zionbuilder' ) );
 		}
 
-		return $this->validate_and_send_response( $template_instance->get_data_for_api() );
+		// The classes and variables the package created, for the editor's stores (dependencies_report, dependencies_site)
+		return $this->validate_and_send_response( array_merge( $template_instance->get_data_for_api(), $import_export->get_import_dependencies() ) );
 	}
 
 	/**
@@ -602,7 +631,9 @@ class Library extends RestApiController {
 			$template_name = 'export';
 		}
 
-		$template_name = sanitize_file_name( $template_name );
+		// The package keeps the readable title; only the zip file name is sanitized
+		$template_title = $template_name;
+		$template_name  = sanitize_file_name( $template_name );
 
 		$export = Plugin::instance()->import_export;
 		$export = $export->export_template(
@@ -610,7 +641,7 @@ class Library extends RestApiController {
 			apply_filters(
 				'zionbuilder/templates/export',
 				[
-					'template_name' => $template_name,
+					'template_name' => $template_title,
 					'template_type' => $template_type,
 					'template_data' => $template_data,
 				],

@@ -73,7 +73,7 @@ class CustomCode extends Element {
 	/**
 	 * Only show this element to administrators and super admins
 	 *
-	 * @return void
+	 * @return bool
 	 */
 	public function show_in_ui() {
 		return $this->can_use_custom_code();
@@ -163,15 +163,18 @@ class CustomCode extends Element {
 	/**
 	 * This function is used in editor mode to render the output
 	 *
-	 * @param array $options
+	 * @param \WP_REST_Request|array $request
 	 *
-	 * @return string The HTML output for the element
+	 * @return void
 	 */
-	public function server_render( $options ) {
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Same signature as Element::server_render()
+	public function server_render( $request ) {
 		if ( $this->can_use_custom_code() ) {
-			return $this->render( $options );
+			// Same as Element::server_render(). render() needs the parsed options, not the request
+			$this->options->parse_data();
+			$this->render( $this->options );
 		} else {
-			return $this->render_placeholder_info(
+			$this->render_placeholder_info(
 				[
 					'description' => esc_html__( 'You do not have permission to use custom code.', 'zionbuilder' ),
 				]

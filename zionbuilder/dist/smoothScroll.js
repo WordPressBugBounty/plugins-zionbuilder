@@ -1,16 +1,1 @@
-(function() {
-  "use strict";
-  const links = document.querySelectorAll('a[href^="#"]');
-  links.forEach((link) => {
-    link.addEventListener("click", function(event) {
-      event.preventDefault();
-      const target = document.querySelector(this.getAttribute("href"));
-      target.scrollIntoView({ behavior: "smooth" });
-      if (history.replaceState) {
-        history.replaceState(null, "", window.location.pathname);
-      } else {
-        window.location.hash = "";
-      }
-    });
-  });
-})();
+(function(){"use strict";document.querySelectorAll('a[href^="#"]').forEach(e=>{e.addEventListener("click",function(r){r.preventDefault();let t=null;try{t=document.querySelector(this.getAttribute("href")||"")}catch{return}t&&(t.scrollIntoView({behavior:"smooth"}),history.replaceState?history.replaceState(null,"",window.location.pathname):window.location.hash="")})})})();

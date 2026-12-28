@@ -3,6 +3,7 @@
 namespace ZionBuilder\Elements\Soundcloud;
 
 use ZionBuilder\Elements\Element;
+use ZionBuilder\Variables;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -359,7 +360,8 @@ class Soundcloud extends Element {
 		}
 
 		// Add color
-		$color = $options->get_value( 'color', false );
+		// The color goes in the player URL, where CSS variables do not work
+		$color = Variables::resolve_color_value( $options->get_value( 'color', false ) );
 		if ( $color ) {
 			$url = add_query_arg( 'color', $color, $url );
 		}

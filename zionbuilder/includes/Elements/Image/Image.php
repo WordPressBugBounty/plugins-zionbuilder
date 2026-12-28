@@ -97,9 +97,53 @@ class Image extends Element {
 		);
 
 		$options->add_option(
+			'alt_text',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Alt text', 'zionbuilder' ),
+				'description' => esc_html__( 'Describe the image for screen readers. Leave empty to use the image alt text from the media library.', 'zionbuilder' ),
+				'placeholder' => esc_html__( 'Image alt text', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
+			'decorative_image',
+			[
+				'type'        => 'checkbox_switch',
+				'default'     => false,
+				'layout'      => 'inline',
+				'title'       => esc_html__( 'Decorative image', 'zionbuilder' ),
+				'description' => esc_html__( 'Mark the image as decorative. Screen readers will ignore it and the alt attribute will be empty.', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
 			'align',
 			[
-				'type'                    => 'text_align',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
+				'options'                 => [
+					[
+						'id'   => 'left',
+						'icon' => 'align--left',
+						'name' => esc_html__( 'Align left', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'center',
+						'icon' => 'align--center',
+						'name' => esc_html__( 'Align center', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'right',
+						'icon' => 'align--right',
+						'name' => esc_html__( 'Align right', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'justify',
+						'icon' => 'align--justify',
+						'name' => esc_html__( 'Justify', 'zionbuilder' ),
+					],
+				],
 				'title'                   => esc_html__( 'Align', 'zionbuilder' ),
 				'description'             => esc_html__( 'Select the desired alignment.', 'zionbuilder' ),
 				'sync'                    => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.text-align',
@@ -235,7 +279,12 @@ class Image extends Element {
 		}
 		$html_tag = 'div';
 
-		$combined_image_attr = $this->render_attributes->get_combined_attributes_as_key_value( 'image_styles', [] );
+		$combined_image_attr        = $this->render_attributes->get_combined_attributes_as_key_value( 'image_styles', [] );
+		$combined_image_attr['alt'] = WPMedia::resolve_image_alt(
+			$image_value,
+			$options->get_value( 'alt_text' ),
+			$options->get_value( 'decorative_image' )
+		);
 
 		$image = WPMedia::get_imge(
 			$image_value,
@@ -252,17 +301,20 @@ class Image extends Element {
 			$html_tag = 'a';
 		}
 
-		$this->render_tag( $html_tag, 'link_styles', $image );
-
 		if ( $show_caption && $caption_text ) {
+			echo '<figure class="zb-el-zionImage-figure">';
+			$this->render_tag( $html_tag, 'link_styles', $image );
 			$this->render_tag(
-				'div',
+				'figcaption',
 				'caption',
 				$caption_text,
 				[
 					'class' => 'zb-el-zionImage-caption',
 				]
 			);
+			echo '</figure>';
+		} else {
+			$this->render_tag( $html_tag, 'link_styles', $image );
 		}
 	}
 }

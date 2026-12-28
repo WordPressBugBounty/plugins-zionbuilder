@@ -73,11 +73,10 @@ class Icon extends Element {
 		$options->add_option(
 			'icon',
 			[
-				'type'        => 'icon_library',
-				'id'          => 'icon',
-				'title'       => esc_html__( 'Icon', 'zionbuilder' ),
-				'description' => esc_html__( 'Choose an icon', 'zionbuilder' ),
-				'default'     => [
+				'type'    => 'icon_library',
+				'id'      => 'icon',
+				'title'   => esc_html__( 'Icon', 'zionbuilder' ),
+				'default' => [
 					'family'  => 'Font Awesome 5 Brands Regular',
 					'name'    => 'wordpress-simple',
 					'unicode' => 'uf411',
@@ -88,18 +87,50 @@ class Icon extends Element {
 		$options->add_option(
 			'link',
 			[
-				'type'        => 'link',
-				'description' => esc_html__( 'Set the url', 'zionbuilder' ),
-				'title'       => esc_html__( 'Link', 'zionbuilder' ),
+				'type'  => 'link',
+				'title' => esc_html__( 'Link', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
+			'aria_label',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Accessible label', 'zionbuilder' ),
+				'description' => esc_html__( 'Read by screen readers for this icon. Required when the icon is a link.', 'zionbuilder' ),
+				'default'     => '',
 			]
 		);
 
 		$options->add_option(
 			'align',
 			[
-				'type'                    => 'text_align',
+				'layout'                  => 'inline',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
+				'options'                 => [
+					[
+						'id'   => 'left',
+						'icon' => 'align--left',
+						'name' => __( 'Align left', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'center',
+						'icon' => 'align--center',
+						'name' => __( 'Align center', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'right',
+						'icon' => 'align--right',
+						'name' => __( 'Align right', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'justify',
+						'icon' => 'align--justify',
+						'name' => __( 'Justify', 'zionbuilder' ),
+					],
+				],
 				'title'                   => __( 'Align', 'zionbuilder' ),
-				'description'             => __( 'Select the desired alignment.', 'zionbuilder' ),
 				'sync'                    => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.text-align',
 				'show_responsive_buttons' => true,
 			]
@@ -108,8 +139,8 @@ class Icon extends Element {
 		$options->add_option(
 			'style',
 			[
+				'layout'           => 'inline',
 				'type'             => 'select',
-				'description'      => esc_html__( 'Select the desired icon style', 'zionbuilder' ),
 				'title'            => esc_html__( 'Style', 'zionbuilder' ),
 				'default'          => '',
 				'options'          => [
@@ -138,8 +169,8 @@ class Icon extends Element {
 		$options->add_option(
 			'shape',
 			[
+				'layout'           => 'inline',
 				'type'             => 'select',
-				'description'      => esc_html__( 'Select the desired icon style', 'zionbuilder' ),
 				'title'            => esc_html__( 'Shape', 'zionbuilder' ),
 				'default'          => 'square',
 				'options'          => [
@@ -197,7 +228,7 @@ class Icon extends Element {
 		$icon_settings_group = $options->add_option(
 			'icon_settings_group',
 			[
-				'type'  => 'accordion_menu',
+				'type'  => 'accordion_section',
 				'title' => __( 'Icon Styles', 'zionbuilder' ),
 			]
 		);
@@ -355,17 +386,33 @@ class Icon extends Element {
 	 * @return void
 	 */
 	public function render( $options ) {
-		$link     = $options->get_value( 'link', false );
-		$html_tag = 'span';
-		$icon     = $options->get_value( 'icon' );
+		$link       = $options->get_value( 'link', false );
+		$icon       = $options->get_value( 'icon' );
+		$aria_label = trim( (string) $options->get_value( 'aria_label', '' ) );
+		$has_link   = ! empty( $link['link'] );
+		$html_tag   = $has_link ? 'a' : 'span';
 
-		if ( ! empty( $link['link'] ) ) {
+		if ( $has_link ) {
 			$this->attach_link_attributes( 'shape', $link );
-			$html_tag = 'a';
+			$this->attach_icon_attributes( 'shape', $icon, false );
+
+			if ( '' === $aria_label && ! empty( $link['title'] ) ) {
+				$aria_label = trim( (string) $link['title'] );
+			}
+
+			if ( '' === $aria_label ) {
+				$aria_label = __( 'Link', 'zionbuilder' );
+			}
+
+			$this->render_attributes->add( 'shape', 'aria-label', $aria_label, true );
+		} elseif ( '' !== $aria_label ) {
+			$this->attach_icon_attributes( 'shape', $icon, false );
+			$this->render_attributes->add( 'shape', 'role', 'img', true );
+			$this->render_attributes->add( 'shape', 'aria-label', $aria_label, true );
+		} else {
+			$this->attach_icon_attributes( 'shape', $icon );
 		}
 
-		// Set the icon attributes
-		$this->attach_icon_attributes( 'shape', $icon );
 		$this->render_attributes->add( 'shape', 'class', 'zb-el-icon-icon' );
 
 		$this->render_tag( $html_tag, 'shape' );

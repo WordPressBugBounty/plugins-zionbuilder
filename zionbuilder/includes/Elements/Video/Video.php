@@ -201,14 +201,10 @@ class Video extends Element {
 
 		if ( 'local' === $source && ! empty( $video_config['mp4'] ) ) {
 			return $video_config['mp4'];
-		} else {
-			if ( 'youtube' === $source && ! empty( $video_config['youtubeURL'] ) ) {
+		} elseif ( 'youtube' === $source && ! empty( $video_config['youtubeURL'] ) ) {
 				return $video_config['youtubeURL'];
-			} else {
-				if ( 'vimeo' === $source && ! empty( $video_config['vimeoURL'] ) ) {
-					return $video_config['vimeoURL'];
-				}
-			}
+		} elseif ( 'vimeo' === $source && ! empty( $video_config['vimeoURL'] ) ) {
+				return $video_config['vimeoURL'];
 		}
 
 		return false;

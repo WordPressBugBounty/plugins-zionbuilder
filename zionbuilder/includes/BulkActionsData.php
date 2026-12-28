@@ -38,7 +38,7 @@ class BulkActionsData {
 		);
 
 		return array_map(
-			function( $post ) {
+			function ( $post ) {
 				$post_type = get_post_type_object( get_post_type( $post ) );
 
 				return [

@@ -80,24 +80,6 @@ class DataSets extends RestApiController {
 	}
 
 	/**
-	 * Checks if a given request has access to read a data set.
-	 *
-	 * @since 1.0.0
-	 *
-	 * @param \WP_REST_Request $request full details about the request
-	 *
-	 * @return \WP_Error|bool true if the request has read access for the item, WP_Error object otherwise
-	 */
-	public function get_item_permissions_check( $request ) {
-		if ( ! $this->userCan( $request ) ) {
-			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
-		}
-
-		return true;
-	}
-
-
-	/**
 	 * This function will return all the data-sets
 	 * Endpoint: /zionbuilder/v1/data-sets
 	 *
@@ -196,7 +178,6 @@ class DataSets extends RestApiController {
 
 		return apply_filters( 'zionbuilder/data_sets/post_types', $post_types_list );
 	}
-
 
 	/**
 	 * Converts the list of taxonomies to the structure accepted by the select option

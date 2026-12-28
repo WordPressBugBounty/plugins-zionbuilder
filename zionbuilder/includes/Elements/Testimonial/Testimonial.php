@@ -5,6 +5,7 @@ namespace ZionBuilder\Elements\Testimonial;
 use ZionBuilder\Elements\Element;
 use ZionBuilder\Utils;
 use ZionBuilder\Plugin;
+use ZionBuilder\WPMedia;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -120,6 +121,27 @@ class Testimonial extends Element {
 				'title'       => esc_html__( 'User Photo', 'zionbuilder' ),
 				'show_size'   => false,
 				'default'     => $this->get_url( 'empty-profile-photo.svg' ),
+			]
+		);
+
+		$options->add_option(
+			'alt_text',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Alt text', 'zionbuilder' ),
+				'description' => esc_html__( 'Describe the image for screen readers. Leave empty to keep the image decorative.', 'zionbuilder' ),
+				'placeholder' => esc_html__( 'Image alt text', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
+			'decorative_image',
+			[
+				'type'        => 'checkbox_switch',
+				'default'     => false,
+				'layout'      => 'inline',
+				'title'       => esc_html__( 'Decorative image', 'zionbuilder' ),
+				'description' => esc_html__( 'Mark the image as decorative. Screen readers will ignore it and the alt attribute will be empty.', 'zionbuilder' ),
 			]
 		);
 
@@ -304,6 +326,12 @@ class Testimonial extends Element {
 		$image       = $options->get_value( 'image' );
 		$position    = $options->get_value( 'position' );
 		$stars       = $options->get_value( 'stars' );
+		$alt_text    = WPMedia::resolve_image_alt(
+			$image,
+			$options->get_value( 'alt_text' ),
+			$options->get_value( 'decorative_image' ),
+			false
+		);
 
 		$stars_full = [
 			'family'  => 'Font Awesome 5 Free Solid',
@@ -320,6 +348,7 @@ class Testimonial extends Element {
 		if ( $image && ( $position === 'top' ) ) : ?>
 			<img
 				src="<?php echo esc_attr( $image ); ?>"
+				alt="<?php echo esc_attr( $alt_text ); ?>"
 					<?php echo $this->render_attributes->get_attributes_as_string( 'inner_content_styles_image', [ 'class' => 'zb-el-testimonial__userImage' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 
 			/>
@@ -335,6 +364,7 @@ class Testimonial extends Element {
 			<?php if ( $image && ( $position !== 'top' ) ) : ?>
 				<img
 					src="<?php echo esc_attr( $image ); ?>"
+					alt="<?php echo esc_attr( $alt_text ); ?>"
 					<?php echo $this->render_attributes->get_attributes_as_string( 'inner_content_styles_image', [ 'class' => 'zb-el-testimonial__userImage' ] );// phpcs:ignore WordPress.Security.EscapeOutput ?>
 				/>
 			<?php endif; ?>
@@ -353,15 +383,27 @@ class Testimonial extends Element {
 					</div>
 				<?php endif; ?>
 				<?php if ( ( $stars !== 'no_stars' ) ) : ?>
-					<div <?php echo $this->render_attributes->get_attributes_as_string( 'inner_content_styles_stars', [ 'class' => 'zb-el-testimonial__stars' ] );// phpcs:ignore WordPress.Security.EscapeOutput ?>>
+					<?php
+					// translators: %1$s is the rating value, %2$s is the number of stars
+					$stars_label      = sprintf( __( 'Rated %1$s out of %2$s', 'zionbuilder' ), $stars, 5 );
+					$stars_attributes = $this->render_attributes->get_attributes_as_string(
+						'inner_content_styles_stars',
+						[
+							'class'      => 'zb-el-testimonial__stars',
+							'role'       => 'img',
+							'aria-label' => $stars_label,
+						]
+					);
+					?>
+					<div <?php echo $stars_attributes; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 						<?php
-						for ( $x = 1; $x <= $stars; $x ++ ) {
+						for ( $x = 1; $x <= $stars; $x++ ) {
 							$this->attach_icon_attributes( 'icon', $stars_full );
 							$this->render_tag( 'span', 'icon', '', [ 'class' => 'zb-el-testimonial__stars--full' ] );
 						}
 						?>
 						<?php
-						for ( $x = 1; $x <= ( 5 - $stars ); $x ++ ) {
+						for ( $x = 1; $x <= ( 5 - $stars ); $x++ ) {
 							$this->attach_icon_attributes( 'icon', $stars_empty );
 							$this->render_tag( 'span', 'icon' );
 						}

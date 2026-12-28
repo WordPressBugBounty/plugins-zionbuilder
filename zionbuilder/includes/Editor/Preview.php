@@ -9,8 +9,8 @@ use ZionBuilder\Nonces;
 use ZionBuilder\Settings;
 use ZionBuilder\Elements\Masks;
 use ZionBuilder\Utils;
-use ZionBuilder\Whitelabel;
 use ZionBuilder\User;
+use ZionBuilder\Environment;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -123,21 +123,30 @@ class Preview {
 		do_action( 'zionbuilder/preview/before_load_scripts', $this );
 		do_action( 'zionbuilder/preview/before_load_styles', $this );
 
-		// Enqueue common js and css. This is needed as we need to style the element toolboxes
-		Scripts::enqueue_common();
-
 		wp_enqueue_style( 'zion-frontend-animations' );
 		wp_enqueue_script( 'zionbuilder-animatejs' );
 		wp_enqueue_script( 'zb-video' );
 
-		Plugin::instance()->scripts->enqueue_style(
-			'znpb-preview-frame-styles',
-			'editor',
-			[
-				'zb-common',
-			],
-			Plugin::instance()->get_version()
-		);
+		// Debug mode injects the frame CSS from the module graph, so it is not enqueued here.
+		if ( Environment::is_debug() ) {
+			Plugin::instance()->scripts->enqueue_script(
+				'znpb-preview-frame-styles',
+				'preview-frame-styles',
+				[],
+				Plugin::instance()->get_version(),
+				true
+			);
+		} else {
+			// Only what the frame renders (src/preview/frame-styles.ts); the editor stylesheet stays in the editor
+			Plugin::instance()->scripts->enqueue_style(
+				'znpb-preview-frame-styles',
+				'preview-frame-styles',
+				[
+					'zb-common-base',
+				],
+				Plugin::instance()->get_version()
+			);
+		}
 
 		do_action( 'zionbuilder/preview/after_load_scripts', $this );
 		do_action( 'zionbuilder/preview/after_load_styles', $this );
@@ -148,7 +157,7 @@ class Preview {
 
 		$plugin_updates = get_site_transient( 'update_plugins' );
 
-		return [
+		$data = [
 			'nonce'                   => Nonces::generate_nonce( 'preview-frame' ),
 			'page_content'            => Plugin::$instance->renderer->get_registered_areas(),
 			'template_types'          => Plugin::$instance->templates->get_template_types(),
@@ -162,10 +171,10 @@ class Preview {
 			'masks'                   => Masks::get_shapes(),
 			'urls'                    => [
 				'assets_url'        => Utils::get_file_url( 'assets' ),
-				'logo'              => Whitelabel::get_logo_url(),
-				'loader'            => Whitelabel::get_loader_url(),
+				'logo'              => Utils::get_logo_url(),
+				'loader'            => Utils::get_loader_url(),
 				'edit_page'         => get_edit_post_link( $post_instance->get_post_id(), '' ),
-				'zion_admin'        => admin_url( sprintf( 'admin.php?page=%s', Whitelabel::get_id() ) ),
+				'zion_admin'        => admin_url( sprintf( 'admin.php?page=%s', Plugin::PLUGIN_SLUG ) ),
 				'preview_frame_url' => $post_instance->get_preview_frame_url(),
 				'preview_url'       => $post_instance->get_preview_url(),
 				'all_pages_url'     => $post_instance->get_all_pages_url(),
@@ -176,6 +185,14 @@ class Preview {
 				'ajax_url'          => admin_url( 'admin-ajax.php', 'relative' ),
 			],
 		];
+
+		/**
+		 * Filters the data the preview frame sends to the editor (`ZnPbInitialData` in the frame).
+		 * It runs on the previewed page, so conditional tags describe that page.
+		 *
+		 * @param array<string, mixed> $data
+		 */
+		return apply_filters( 'zionbuilder/preview/initial_data', $data );
 	}
 
 	/**
@@ -196,6 +213,7 @@ class Preview {
 		return '';
 	}
 
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Same signature as the frontend render_area
 	public function render_area( $area_id ) {
 		return '<div id="znpb-preview-canvas"></div>';
 	}

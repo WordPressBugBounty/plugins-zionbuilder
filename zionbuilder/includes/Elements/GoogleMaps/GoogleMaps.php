@@ -153,6 +153,16 @@ class GoogleMaps extends Element {
 		);
 
 		$options->add_option(
+			'iframe_title',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Iframe title', 'zionbuilder' ),
+				'description' => esc_html__( 'Accessible name announced for the map iframe. Leave empty to use "Map of {location}".', 'zionbuilder' ),
+				'default'     => '',
+			]
+		);
+
+		$options->add_option(
 			'map_type',
 			[
 				'type'        => 'custom_selector',
@@ -214,6 +224,17 @@ class GoogleMaps extends Element {
 			$type
 		);
 
-		printf( '<iframe src="%s" frameborder="0" allowfullscreen="true"></iframe>', esc_attr( $iframe_src ) );
+		$iframe_title = trim( (string) $options->get_value( 'iframe_title', '' ) );
+
+		if ( '' === $iframe_title ) {
+			// translators: %s is the map location
+			$iframe_title = sprintf( __( 'Map of %s', 'zionbuilder' ), $location );
+		}
+
+		printf(
+			'<iframe src="%s" title="%s" frameborder="0" allowfullscreen="true" loading="lazy"></iframe>',
+			esc_attr( $iframe_src ),
+			esc_attr( $iframe_title )
+		);
 	}
 }

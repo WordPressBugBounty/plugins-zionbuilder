@@ -104,6 +104,17 @@ class AnchorPoint extends Element {
 		$this->enqueue_editor_style( Utils::get_file_url( 'dist/elements/AnchorPoint/editor.css' ) );
 	}
 	/**
+	 * Anchor points are jump targets, so they always emit an HTML id.
+	 * Uses the custom ID when set, otherwise the element uid.
+	 *
+	 * @return string
+	 */
+	public function get_wrapper_html_id() {
+		$custom_id = $this->get_custom_element_id();
+		return null !== $custom_id ? $custom_id : $this->get_uid();
+	}
+
+	/**
 	 * Renders the element based on options
 	 *
 	 * @param \ZionBuilder\Options\Options $options

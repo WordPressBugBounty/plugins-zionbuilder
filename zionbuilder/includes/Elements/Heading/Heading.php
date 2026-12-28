@@ -139,7 +139,30 @@ class Heading extends Element {
 		$options->add_option(
 			'align',
 			[
-				'type'                    => 'text_align',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
+				'options'                 => [
+					[
+						'id'   => 'left',
+						'icon' => 'align--left',
+						'name' => __( 'Align left', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'center',
+						'icon' => 'align--center',
+						'name' => __( 'Align center', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'right',
+						'icon' => 'align--right',
+						'name' => __( 'Align right', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'justify',
+						'icon' => 'align--justify',
+						'name' => __( 'Justify', 'zionbuilder' ),
+					],
+				],
 				'title'                   => __( 'Align', 'zionbuilder' ),
 				'description'             => __( 'Select the desired alignment.', 'zionbuilder' ),
 				'sync'                    => '_styles.wrapper.styles.%%RESPONSIVE_DEVICE%%.default.text-align',
@@ -208,5 +231,4 @@ class Heading extends Element {
 			]
 		);
 	}
-
 }

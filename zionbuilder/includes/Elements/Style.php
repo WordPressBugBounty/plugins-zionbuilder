@@ -3,6 +3,8 @@
 namespace ZionBuilder\Elements;
 
 use ZionBuilder\Responsive;
+use ZionBuilder\Elements\Concerns\CompilesLayers;
+use ZionBuilder\Elements\Concerns\CompilesValues;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,6 +17,19 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package ZionBuilder\Elements
  */
 class Style {
+	use CompilesLayers;
+	use CompilesValues;
+
+	/**
+	 * Builds the CSS for a style config applied to one or more selectors.
+	 *
+	 * Compiles the element's own styles, then its child styles, each for the states and selectors it targets.
+	 *
+	 * @param string[] $selectors    Selectors the styles apply to.
+	 * @param array    $style_config Style config with a 'styles' key and optionally 'child_styles'.
+	 *
+	 * @return string CSS.
+	 */
 	public static function get_css_from_selector( $selectors, $style_config ) {
 		$css = '';
 
@@ -62,20 +77,20 @@ class Style {
 		foreach ( $devices_order as $responsive_device_id ) {
 			if ( isset( $style_options[$responsive_device_id] ) ) {
 				$pseudo_selectors = $style_options[$responsive_device_id];
-				$custom_css = '';
+				$custom_css       = '';
 
 				// Handle custom css. This needs to be done before pseudo selectors so we can remove the invalid 'custom_css' key
 				if ( isset( $pseudo_selectors['custom_css'] ) ) {
 					$custom_css = str_replace( '[ELEMENT]', $css_selector, $pseudo_selectors['custom_css'] );
-					unset($pseudo_selectors['custom_css']);
+					unset( $pseudo_selectors['custom_css'] );
 				}
 
 				$pseudo_styles    = self::handle_pseudo_selectors( $css_selector, $pseudo_selectors );
 				$compiled_styles .= self::handle_media_query( $responsive_device_id, $pseudo_styles );
 
 				// Add custom css
-				if (!empty($custom_css)) {
-					$compiled_styles .= self::handle_media_query($responsive_device_id, $custom_css );
+				if ( ! empty( $custom_css ) ) {
+					$compiled_styles .= self::handle_media_query( $responsive_device_id, $custom_css );
 				}
 			}
 		}
@@ -95,10 +110,30 @@ class Style {
 			return false;
 		}
 
-		$media_queries = Responsive::get_breakpoints_as_device_width();
+		if ( 'default' === $responsive_device_id ) {
+			return $styles;
+		}
 
-		$start = 'default' !== $responsive_device_id ? '@media (max-width: ' . $media_queries[$responsive_device_id] . 'px) {' : '';
-		$end   = 'default' !== $responsive_device_id ? '}' : '';
+		$device_config = null;
+		foreach ( Responsive::get_breakpoints() as $breakpoint ) {
+			if ( $breakpoint['id'] === $responsive_device_id ) {
+				$device_config = $breakpoint;
+				break;
+			}
+		}
+
+		$mode = $device_config['mode'] ?? 'simple';
+
+		if ( 'custom' === $mode ) {
+			$start = '@media ' . $device_config['query'] . ' {';
+		} else {
+			$media_queries = Responsive::get_breakpoints_as_device_width();
+			$width_type    = $device_config['widthType'] ?? 'max';
+			$property      = 'min' === $width_type ? 'min-width' : 'max-width';
+			$start         = '@media (' . $property . ': ' . $media_queries[ $responsive_device_id ] . 'px) {';
+		}
+
+		$end = '}';
 
 		return sprintf( '%s%s%s', $start, $styles, $end );
 	}
@@ -121,6 +156,28 @@ class Style {
 	}
 
 	/**
+	 * Text for a double-quoted CSS string. Quotes that aren't escaped yet are escaped and line breaks become \A;
+	 * backslashes are kept, so CSS escapes such as \f101 (icon fonts) still work.
+	 * The editor does the same (escapeCssString() in src/editor/utils/style.js).
+	 *
+	 * @param string $value
+	 *
+	 * @return string
+	 */
+	public static function escape_css_string( $value ) {
+		$value = (string) preg_replace( '/(?<!\\\\)((?:\\\\\\\\)*)"/', '$1\\"', $value );
+		$value = str_replace( [ "\r\n", "\n", "\r" ], '\\A ', $value );
+
+		// A trailing lone backslash would escape the closing quote
+		if ( preg_match( '/(?<!\\\\)(?:\\\\\\\\)*\\\\$/', $value ) ) {
+			$value .= '\\';
+		}
+
+		// A closing tag would end an inline <style> element
+		return str_ireplace( '</style', '<\\/style', $value );
+	}
+
+	/**
 	 * @param string               $css_selector
 	 * @param string               $pseudo_selector
 	 * @param array<string, mixed> $style_options
@@ -130,8 +187,8 @@ class Style {
 	public static function handle_pseudo_selector( $css_selector, $pseudo_selector, $style_options ) {
 		$append          = 'default' !== $pseudo_selector ? $pseudo_selector : '';
 		$compiled_styles = self::compile_styles( $style_options );
-		$content         = isset( $style_options['content'] ) ? $style_options['content'] : false;
-		$content_style   = ! empty( $content ) ? sprintf( 'content: "%s";', $content ) : '';
+		$content         = isset( $style_options['content'] ) && is_string( $style_options['content'] ) ? $style_options['content'] : '';
+		$content_style   = '' !== $content ? sprintf( 'content: "%s";', self::escape_css_string( $content ) ) : '';
 		$compiled_css    = '';
 
 		if ( $compiled_styles || $content_style ) {
@@ -143,48 +200,54 @@ class Style {
 
 
 	/**
-	 * Compiles gradient config to valid gradient css
+	 * The CSS filter functions the filter layers can use, in the order of the editor list
 	 *
-	 * @param array<int, mixed> $config
-	 *
-	 * @return string
+	 * @var string[]
 	 */
-	public static function compile_gradient( $config ) {
-		if ( ! is_array( $config ) ) {
-			return '';
-		}
+	const FILTER_TYPES = [ 'grayscale', 'sepia', 'blur', 'brightness', 'hue-rotate', 'saturate', 'opacity', 'contrast', 'invert' ];
 
-		$gradients = [];
+	/**
+	 * The unit of each filter value. Filters without a unit use a percentage
+	 *
+	 * @var array<string, string>
+	 */
+	const FILTER_UNITS = [
+		'blur'       => 'px',
+		'hue-rotate' => 'deg',
+	];
 
-		foreach ( $config as $gradient_config ) {
-			$colors   = [];
-			$position = '90deg';
-			if ( ! empty( $gradient_config['colors'] ) ) {
-				usort(
-					$gradient_config['colors'],
-					function( $a, $b ) {
-						return $a['position'] > $b['position'] ? 1 : -1;
-					}
-				);
+	/**
+	 * The keys of the single background, replaced by the background layers
+	 *
+	 * @var string[]
+	 */
+	const BACKGROUND_LEGACY_KEYS = [
+		'background-color',
+		'background-gradient',
+		'background-image',
+		'background-repeat',
+		'background-attachment',
+		'background-position-x',
+		'background-position-y',
+		'background-size',
+		'background-size-units',
+		'background-clip',
+		'background-blend-mode',
+	];
 
-				foreach ( $gradient_config['colors'] as $value ) {
-					$colors[] = sprintf( '%s %s%%', $value['color'], $value['position'] );
-				}
-
-				if ( $gradient_config['type'] === 'radial' ) {
-					$position_x = isset( $gradient_config['position']['x'] ) ? $gradient_config['position']['x'] : 50;
-					$position_y = isset( $gradient_config['position']['y'] ) ? $gradient_config['position']['y'] : 50;
-					$position   = sprintf( 'circle at %s%% %s%%', $position_x, $position_y );
-				} else {
-					$position = sprintf( '%sdeg', $gradient_config['angle'] );
-				}
-
-				$gradients[] = sprintf( '%s-gradient(%s, %s)', $gradient_config['type'], $position, implode( ', ', $colors ) );
-			}
-		}
-		$reversed = array_reverse( $gradients );
-		return implode( ', ', $reversed );
-	}
+	/**
+	 * CSS initial values for the background lists, used for layers that don't set a property
+	 *
+	 * @var array<string, string>
+	 */
+	const BACKGROUND_LIST_DEFAULTS = [
+		'background-position'   => '0% 0%',
+		'background-size'       => 'auto',
+		'background-repeat'     => 'repeat',
+		'background-attachment' => 'scroll',
+		'background-blend-mode' => 'normal',
+		'background-clip'       => 'border-box',
+	];
 
 	/**
 	 * @param array<string, mixed> $style_options
@@ -192,6 +255,48 @@ class Style {
 	 * @return string
 	 */
 	public static function compile_styles( $style_options ) {
+		$background_layers_css = '';
+		$filter_layers_css     = null;
+		$box_shadow_layers_css = '';
+
+		// The box shadow layers replace the single box shadow
+		if ( isset( $style_options['box-shadow-layers'] ) && is_array( $style_options['box-shadow-layers'] ) ) {
+			$box_shadow = self::compile_box_shadow_layers( $style_options['box-shadow-layers'] );
+
+			if ( $box_shadow !== '' ) {
+				$box_shadow_layers_css = sprintf( 'box-shadow: %s;', $box_shadow );
+			}
+
+			unset( $style_options['box-shadow'] );
+		}
+
+		unset( $style_options['box-shadow-layers'] );
+
+		// The filter layers replace the single filter values
+		if ( isset( $style_options['filter-layers'] ) && is_array( $style_options['filter-layers'] ) ) {
+			$filter_layers_css = self::compile_filter_layers( $style_options['filter-layers'] );
+
+			foreach ( self::FILTER_TYPES as $filter_type ) {
+				unset( $style_options[ $filter_type ] );
+			}
+		}
+
+		unset( $style_options['filter-layers'] );
+
+		// The background layers replace the single background values
+		if ( isset( $style_options['background-layers'] ) && is_array( $style_options['background-layers'] ) ) {
+			$background_layers_css = self::compile_background_layers( $style_options['background-layers'] );
+
+			foreach ( self::BACKGROUND_LEGACY_KEYS as $legacy_key ) {
+				unset( $style_options[ $legacy_key ] );
+			}
+		}
+
+		unset( $style_options['background-layers'] );
+
+		// Pseudo element text: handle_pseudo_selector() prints it as a quoted string
+		unset( $style_options['content'] );
+
 		$compiled_css            = '';
 		$background_position_x   = false;
 		$background_position_y   = false;
@@ -201,7 +306,7 @@ class Style {
 		$transform_origin_x      = '';
 		$transform_origin_y      = '';
 		$transform_origin_z      = '';
-		$compiled_filter         = '';
+		$compiled_filter         = null === $filter_layers_css ? '' : $filter_layers_css;
 		$flex_reverse            = isset( $style_options['flex-reverse'] ) ? $style_options['flex-reverse'] : false;
 
 		foreach ( $style_options as $attribute => $value ) {
@@ -245,76 +350,48 @@ class Style {
 
 				case 'flex-direction':
 					if ( ! $flex_reverse ) {
-						$compiled_css .= ( $value === 'row' ) ? sprintf( '-webkit-box-orient: horizontal; -webkit-box-direction:normal;  -ms-flex-direction: %s; flex-direction: %s;', $value, $value ) : sprintf( '-webkit-box-orient: vertical; -webkit-box-direction:normal;  -ms-flex-direction:  %s; flex-direction: %s;', $value, $value );
+						$compiled_css .= sprintf( 'flex-direction: %s;', $value );
 					} else {
-						$compiled_css .= ( $value === 'row' ) ? sprintf( '-webkit-box-orient: horizontal; -webkit-box-direction:reverse; -ms-flex-direction: row-reverse; flex-direction: row-reverse; ' ) : sprintf( '-webkit-box-orient: vertical; -webkit-box-direction:reverse; -ms-flex-direction: column-reverse; flex-direction: column-reverse;' );
+						$compiled_css .= ( $value === 'row' ) ? sprintf( 'flex-direction: row-reverse;' ) : sprintf( 'flex-direction: column-reverse;' );
 					}
 
 					break;
 
 				case 'order':
-					$compiled_css .= sprintf( '-webkit-order: %s; -ms-flex-order: %s; order: %s;', $value, $value, $value );
-					break;
-
 				case 'custom-order':
-					$compiled_css .= sprintf( '-webkit-order: %s; -ms-flex-order: %s; order: %s;', $value, $value, $value );
+					$compiled_css .= sprintf( 'order: %s;', $value );
 					break;
 
 				case 'align-items':
-					$to_delete     = 'flex-';
-					$clean_value   = str_replace( $to_delete, '', $value );
-					$compiled_css .= sprintf( '-webkit-box-align: %s; -ms-flex-align: %s; align-items: %s;', $clean_value, $clean_value, $value );
+					$compiled_css .= sprintf( 'align-items: %s;', $value );
 					break;
 
 				case 'justify-content':
-					if ( $value === 'space-around' ) {
-						$compiled_css .= sprintf( '-ms-flex-pack: distribute; justify-content: space-around;' );
-					} elseif ( $value === 'space-between' ) {
-							$compiled_css .= sprintf( '-webkit-box-pack: justify; -ms-flex-pack: justify; justify-content: space-between;' );
-					} else {
-						$to_delete     = 'flex-';
-						$clean_value   = str_replace( $to_delete, '', $value );
-						$compiled_css .= sprintf( '-webkit-box-pack:  %s; -ms-flex-pack:  %s; justify-content:  %s;', $clean_value, $clean_value, $value );
-					}
-
+					$compiled_css .= sprintf( 'justify-content: %s;', $value );
 					break;
 
 				case 'flex-wrap':
-					$compiled_css .= sprintf( '-ms-flex-wrap: %s; flex-wrap: %s;', $value, $value );
+					$compiled_css .= sprintf( 'flex-wrap: %s;', $value );
 					break;
 
 				case 'align-content':
-					switch ( $value ) {
-						case 'space-around':
-							$compiled_css .= sprintf( '-ms-flex-line-pack: distribute; align-content: space-around;' );
-							break;
-						case 'space-between':
-							$compiled_css .= sprintf( '-ms-flex-line-pack: justify; align-content: space-between;' );
-							break;
-						default:
-							$to_delete     = 'flex-';
-							$clean_value   = str_replace( $to_delete, '', $value );
-							$compiled_css .= sprintf( '-ms-flex-line-pack: %s; align-content: %s;', $clean_value, $value );
-							break;
-					}
+					$compiled_css .= sprintf( 'align-content: %s;', $value );
 					break;
 
 				case 'flex-grow':
-					$compiled_css .= sprintf( '-webkit-box-flex: %s; -ms-flex-positive: %s; flex-grow: %s;', $value, $value, $value );
+					$compiled_css .= sprintf( 'flex-grow: %s;', $value );
 					break;
 
 				case 'flex-shrink':
-					$compiled_css .= sprintf( '-ms-flex-negative: %s; flex-shrink: %s;', $value, $value );
+					$compiled_css .= sprintf( 'flex-shrink: %s;', $value );
 					break;
 
 				case 'flex-basis':
-					$compiled_css .= sprintf( '-ms-flex-preferred-size: %s; flex-basis: %s;', $value, $value );
+					$compiled_css .= sprintf( 'flex-basis: %s;', $value );
 					break;
 
 				case 'align-self':
-					$to_delete     = 'flex-';
-					$clean_value   = str_replace( $to_delete, '', $value );
-					$compiled_css .= sprintf( '-ms-flex-item-align: %s; align-self: %s;', $clean_value, $value );
+					$compiled_css .= sprintf( 'align-self: %s;', $value );
 					break;
 
 				case 'background-gradient':
@@ -379,6 +456,7 @@ class Style {
 						$compiled_css .= sprintf( 'box-shadow: %s;', $box_shadow );
 					}
 					break;
+				case 'transition-layers':
 				case 'transition-property':
 				case 'transition-delay':
 				case 'transition-duration':
@@ -388,19 +466,15 @@ class Style {
 				case 'transform':
 					$compiled_css .= self::compile_transform( $value );
 					break;
+				case 'font-family':
+					if ( is_string( $value ) && $value !== '' ) {
+						$compiled_css .= sprintf( 'font-family: %s;', self::format_font_family( $value ) );
+					}
+					break;
 				default:
 					if ( ( ! empty( $value ) || $value === 0 || $value === '0' ) && ! is_array( $value ) ) {
 						$compiled_css .= sprintf( '%s: %s;', $attribute, $value );
 					}
-					break;
-			}
-
-			switch ( $value ) {
-				case 'flex':
-					$compiled_css .= sprintf( 'display: -webkit-box; display: -moz-box; display: -ms-flexbox; display: -webkit-flex;' );
-					break;
-				case 'inline-flex':
-					$compiled_css .= sprintf( 'display: -webkit-inline-box; display: -ms-inline-flexbox;' );
 					break;
 			}
 		}
@@ -433,6 +507,9 @@ class Style {
 			$compiled_css .= sprintf( 'filter: %s;', $compiled_filter );
 		}
 
+		$compiled_css .= $background_layers_css;
+		$compiled_css .= $box_shadow_layers_css;
+
 		// Background image
 		if ( ! empty( $background_image_config ) ) {
 			sort( $background_image_config );
@@ -453,8 +530,14 @@ class Style {
 			$compiled_css                .= sprintf( 'text-decoration: %s;', $text_decoration_value_string );
 		}
 
-		// Check for transitions
-		if ( ! empty( $style_options['transition-duration'] ) ) {
+		// Check for transitions. The layers replace the single transition values
+		if ( isset( $style_options['transition-layers'] ) && is_array( $style_options['transition-layers'] ) ) {
+			$transition = self::compile_transition_layers( $style_options['transition-layers'] );
+
+			if ( $transition !== '' ) {
+				$compiled_css .= sprintf( 'transition: %s;', $transition );
+			}
+		} elseif ( ! empty( $style_options['transition-duration'] ) ) {
 			$property        = isset( $style_options['transition-property'] ) ? $style_options['transition-property'] : 'all';
 			$duration        = $style_options['transition-duration'];
 			$timing_function = isset( $style_options['transition-timing-function'] ) ? $style_options['transition-timing-function'] : 'ease';
@@ -468,152 +551,5 @@ class Style {
 		}
 
 		return $compiled_css;
-	}
-
-
-	/**
-	 * Compiles box shadow list to valid CSS
-	 *
-	 * @param array<string, string> $options
-	 *
-	 * @return string
-	 */
-	public static function compile_box_shadow( $options ) {
-		$offset_x = isset( $options['offset-x'] ) ? $options['offset-x'] : 0;
-		$offset_y = isset( $options['offset-y'] ) ? $options['offset-y'] : 0;
-
-		if ( isset( $options['offset-x'] ) || isset( $options['offset-y'] ) || isset( $options['blur'] ) || isset( $options['spread'] ) || isset( $options['color'] ) || isset( $options['inset'] ) ) {
-			$shadow_list = [ $offset_x, $offset_y ];
-
-			if ( isset( $options['blur'] ) ) {
-				$shadow_list[] = $options['blur'];
-			}
-
-			if ( isset( $options['spread'] ) ) {
-				$shadow_list[] = $options['spread'];
-			}
-
-			if ( isset( $options['color'] ) ) {
-				$shadow_list[] = $options['color'];
-			}
-
-			if ( isset( $options['inset'] ) && $options['inset'] ) {
-				$shadow_list[] = 'inset';
-			}
-
-			return implode( ' ', $shadow_list );
-		}
-
-		return '';
-	}
-
-
-	/**
-	 * Compiles border config to valid CSS
-	 *
-	 * @param array<string, array<string, string>> $border_config
-	 *
-	 * @return string
-	 */
-	public static function compile_border( $border_config ) {
-		$css = '';
-		if ( is_array( $border_config ) ) {
-			foreach ( $border_config as $border_position => $border_value ) {
-				if ( isset( $border_value['width'] ) ) {
-					$color = isset( $border_value['color'] ) ? $border_value['color'] : false;
-					$width = $border_value['width'];
-					$style = isset( $border_value['style'] ) ? $border_value['style'] : 'solid';
-
-					if ( $border_position === 'all' ) {
-						$css .= sprintf( 'border: %s %s %s;', $width, $style, $color );
-					} else {
-						$css .= sprintf( 'border-%s: %s %s %s;', $border_position, $width, $style, $color );
-					}
-				}
-			}
-		}
-
-		return $css;
-	}
-
-
-	/**
-	 * Compiles transform config to valid css
-	 *
-	 * @param array<int, array<string, mixed>> $value
-	 *
-	 * @return string
-	 */
-	public static function compile_transform( $value ) {
-		$transform_string     = '';
-		$origin_string        = '';
-		$combined_styles      = '';
-		$perspective_origin_x = '';
-		$perspective_origin_y = '';
-		$origin               = '';
-		$x_axis               = '';
-		$y_axis               = '';
-
-		if ( is_array( $value ) ) {
-			foreach ( $value as $transform_config ) {
-				$property                = isset( $transform_config['property'] ) ? $transform_config['property'] : 'translate';
-				$current_property_config = isset( $transform_config[$property] ) ? $transform_config[$property] : [];
-
-				if ( is_array( $current_property_config ) ) {
-					foreach ( $current_property_config as $property_id => $property_value ) {
-						if ( $property === 'transform-origin' ) {
-							$origin_string .= $property_value . ' ';
-						} elseif ( $property === 'perspective' ) {
-							if ( $property_id === 'perspective_value' ) {
-								$transform_string .= sprintf( 'perspective(%s) ', $property_value );
-							}
-							if ( $property_id === 'perspective_origin_x_axis' ) {
-								$perspective_origin_x .= sprintf( '%s', $property_value );
-							}
-							if ( $property_id === 'perspective_origin_y_axis' ) {
-								$perspective_origin_y .= sprintf( '%s', $property_value );
-							}
-						} else {
-							$transform_string .= sprintf( '%s(%s) ', $property_id, $property_value );
-						}
-					}
-				}
-			}
-
-			if ( ! empty( $transform_string ) ) {
-				$combined_styles .= sprintf( 'transform: %s;', $transform_string );
-			}
-		}
-
-		return $combined_styles;
-	}
-
-	/**
-	 * Compiles border radius config to valid CSS
-	 *
-	 * @param array<string, string> $border_radius_config
-	 *
-	 * @return string
-	 */
-	public static function compile_border_radius( $border_radius_config ) {
-		$css = '';
-
-		if ( is_array( $border_radius_config ) ) {
-			$border_top_left_radius     = ! empty( $border_radius_config['border-top-left-radius'] ) ? $border_radius_config['border-top-left-radius'] : 0;
-			$border_top_right_radius    = ! empty( $border_radius_config['border-top-right-radius'] ) ? $border_radius_config['border-top-right-radius'] : 0;
-			$border_bottom_right_radius = ! empty( $border_radius_config['border-bottom-right-radius'] ) ? $border_radius_config['border-bottom-right-radius'] : 0;
-			$border_bottom_left_radius  = ! empty( $border_radius_config['border-bottom-left-radius'] ) ? $border_radius_config['border-bottom-left-radius'] : 0;
-
-			$borders_array = [ $border_top_left_radius, $border_top_right_radius, $border_bottom_right_radius, $border_bottom_left_radius ];
-			$equal_borders = count( array_unique( $borders_array ) ) === 1;
-
-			if ( $equal_borders ) {
-				$css .= sprintf( 'border-radius: %s;', $border_top_left_radius );
-			} else {
-				$css .= sprintf( 'border-radius: %s %s %s %s;', $border_top_left_radius, $border_top_right_radius, $border_bottom_right_radius, $border_bottom_left_radius );
-			}
-		}
-
-		return $css;
 	}
 }

@@ -3,7 +3,7 @@
 namespace ZionBuilder;
 
 use ZionBuilder\Elements\Style;
-
+use ZionBuilder\Elements\Masks;
 use ZionBuilder\Responsive;
 
 class CustomCSS {
@@ -81,35 +81,30 @@ class CustomCSS {
 		if ( $option_schema->get_value( 'css_style' ) && is_array( $option_schema->get_value( 'css_style' ) ) ) {
 			// Check for custom css
 			foreach ( $option_schema->get_value( 'css_style' ) as $css_style_config ) {
-				if ( $option_schema->get_value( 'responsive_options' ) && $option_schema->get_value( 'responsive_options' ) ) {
+				if ( $option_schema->get_value( 'responsive_options' ) ) {
 					$this->extract_responsive_option_css( $option_schema->get_value( 'type' ), $css_style_config, $option_value, $index );
 				} else {
 					$this->extract_option_css( 'default', $option_schema->get_value( 'type' ), $css_style_config, $option_value, $index );
 				}
 			}
 		} elseif ( $option_schema->get_value( 'type' ) === 'shape_dividers' ) {
-			if ( is_array( $option_value ) ) {
+			$items = Masks::normalize_masks( $option_value );
 
-				foreach ( $option_value as $position => $value ) {
-					$shape  = isset( $value['shape'] ) ? $value['shape'] : false;
-					$height = isset( $value['height'] ) ? $value['height'] : false;
+			foreach ( $items as $item ) {
+				if ( empty( $item['shape'] ) || empty( $item['uid'] ) ) {
+					continue;
+				}
 
-					if ( $shape && $height ) {
-						// Normalize height
-						if ( ! is_array( $value['height'] ) ) {
-							$height = [
-								'default' => $value['height'],
-							];
-						}
+				$selector = sprintf( '%s .zb-mask--%s', $this->css_selector, sanitize_html_class( $item['uid'] ) );
+				$rules    = Masks::get_mask_css_rules( $item );
 
-						$selector          = sprintf( 'zb-mask-pos--%s', $position );
-						$custom_css_config = [
-							'selector' => sprintf( '%s .%s', $this->css_selector, $selector ),
-							'value'    => 'height: {{VALUE}}',
-						];
+				foreach ( $rules as $rule ) {
+					$custom_css_config = [
+						'selector' => $selector,
+						'value'    => sprintf( '%s: {{VALUE}}', $rule['css_property'] ),
+					];
 
-						$this->extract_responsive_option_css( $option_schema->get_value( 'type' ), $custom_css_config, $height, $index );
-					}
+					$this->extract_responsive_option_css( $option_schema->get_value( 'type' ), $custom_css_config, $rule['value'], $index );
 				}
 			}
 		}

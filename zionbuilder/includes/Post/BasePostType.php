@@ -5,6 +5,7 @@ namespace ZionBuilder\Post;
 use ZionBuilder\Nonces;
 use ZionBuilder\Plugin;
 use ZionBuilder\Permissions;
+use ZionBuilder\SavedContent;
 use ZionBuilder\Options\Schemas\PageOptions;
 
 // Prevent direct access
@@ -249,7 +250,9 @@ class BasePostType {
 	 * @return string
 	 */
 	public function get_preview_url_barebone() {
-		$url = get_preview_post_link( $this->post_id, [ 'zionbuilder-barebone-preview' => true ] );
+		// Must be the string 'true': get_preview_post_link() would turn a boolean into "1", which
+		// the barebone checks (AdminBar, PageTemplates) do not match.
+		$url = get_preview_post_link( $this->post_id, [ 'zionbuilder-barebone-preview' => 'true' ] );
 
 		/*
 		 * Page preview URL.
@@ -337,14 +340,26 @@ class BasePostType {
 	 */
 	public function get_page_settings_values() {
 		$page_template = get_post_meta( $this->get_post_id(), '_wp_page_template', true );
+		$post_status   = $this->get_post_value( 'post_status' );
+
+		// Autosaves/revisions use "inherit", which is not a selectable status in the
+		// page options UI — resolve to the parent post's real status instead.
+		if ( 'inherit' === $post_status ) {
+			$parent_id = wp_get_post_parent_id( $this->get_post_id() );
+
+			if ( $parent_id ) {
+				$parent_status = get_post_status( $parent_id );
+				$post_status   = $parent_status ? $parent_status : 'draft';
+			}
+		}
 
 		return apply_filters(
 			'zionbuilder/post/page_options_data',
 			[
 				'post_title'     => $this->get_post_value( 'post_title' ),
-				'post_status'    => $this->get_post_value( 'post_status' ),
+				'post_status'    => $post_status,
 				'page_template'  => $page_template ? $page_template : 'default',
-				'page_thumbnail' => wp_get_attachment_url( get_post_thumbnail_id( $this->get_post_value( 'ID' ) ) ),
+				'page_thumbnail' => (string) wp_get_attachment_url( get_post_thumbnail_id( $this->get_post_value( 'ID' ) ) ),
 			],
 			$this->get_post_id()
 		);
@@ -380,16 +395,35 @@ class BasePostType {
 	}
 
 	/**
+	 * Lets add-ons refuse a template data change before it is stored
+	 *
+	 * Return a \WP_Error to refuse; return null to allow.
+	 *
+	 * @param array $template_data The incoming elements data.
+	 * @param int   $post_id       The post the data is saved to.
+	 *
+	 * @return \WP_Error|null
+	 */
+	public static function validate_template_data( $template_data, $post_id ) {
+		return apply_filters( 'zionbuilder/post/validate_template_data', null, $template_data, $post_id );
+	}
+
+	/**
 	 * Save template data
 	 *
 	 * Saves the pagebuilder elements data to post meta
 	 *
 	 * @param array $template_data
+	 * @param array $known_data    Saved data of other posts used to build the template data. Its values are kept as they are.
 	 *
 	 * @return void
 	 */
-	public function save_template_data( $template_data = [] ) {
+	public function save_template_data( $template_data = [], $known_data = [] ) {
 		$post_id = $this->get_post_id();
+
+		if ( ! SavedContent::can_save_scripts() ) {
+			$template_data = SavedContent::clean( $template_data, [ $this->get_template_data(), $this->get_parent_template_data(), $known_data ] );
+		}
 
 		if ( empty( $template_data ) ) {
 			delete_metadata( 'post', $post_id, self::PAGE_TEMPLATE_META_KEY );
@@ -406,18 +440,38 @@ class BasePostType {
 	}
 
 	/**
+	 * Returns the elements of the post an autosave or revision belongs to
+	 *
+	 * @return array
+	 */
+	private function get_parent_template_data() {
+		$parent_id       = wp_is_post_revision( $this->get_post_id() );
+		$parent_instance = $parent_id ? Plugin::$instance->post_manager->get_post_instance( $parent_id ) : false;
+
+		return $parent_instance ? $parent_instance->get_template_data() : [];
+	}
+
+	/**
 	 * Save
 	 *
 	 * Saves the current post to database
 	 *
 	 * @param array $post_data
 	 *
-	 * @return bool
+	 * @return bool|\WP_Error
 	 */
 	public function save( $post_data ) {
 		// Don't proceed if the user is not allowed to edit this post
 		if ( ! Permissions::can_edit_post( $this->get_post_id() ) ) {
 			return false;
+		}
+
+		if ( isset( $post_data['template_data'] ) ) {
+			$validation = self::validate_template_data( $post_data['template_data'], $this->get_post_id() );
+
+			if ( is_wp_error( $validation ) ) {
+				return $validation;
+			}
 		}
 
 		$current_post_status = $this->get_post_value( 'post_status' );
@@ -430,9 +484,40 @@ class BasePostType {
 			if ( 'publish' === $status ) {
 				$post_data['page_settings']['post_status'] = 'publish';
 			}
+
+			$refused = $this->validate_status_change( $post_data );
+			if ( is_wp_error( $refused ) ) {
+				return $refused;
+			}
+
 			$this->save_current_post( $post_data );
 		}
 		return true;
+	}
+
+	/**
+	 * Refuses a status change WordPress doesn't allow the current user to make
+	 *
+	 * @param array $post_data The data sent with the save.
+	 *
+	 * @return \WP_Error|null
+	 */
+	private function validate_status_change( $post_data ) {
+		$new_status = isset( $post_data['page_settings']['post_status'] ) ? $post_data['page_settings']['post_status'] : null;
+
+		if ( null === $new_status || 'inherit' === $new_status || $new_status === $this->get_post_value( 'post_status' ) ) {
+			return null;
+		}
+
+		if ( in_array( $new_status, [ 'publish', 'private', 'future' ], true ) && ! current_user_can( 'publish_post', $this->get_post_id() ) ) {
+			return new \WP_Error( 'publish_not_allowed', esc_html__( 'You are not allowed to publish this page. Save it as a draft instead.', 'zionbuilder' ), [ 'status' => 403 ] );
+		}
+
+		if ( 'trash' === $new_status && ! current_user_can( 'delete_post', $this->get_post_id() ) ) {
+			return new \WP_Error( 'delete_not_allowed', esc_html__( 'You are not allowed to delete this page.', 'zionbuilder' ), [ 'status' => 403 ] );
+		}
+
+		return null;
 	}
 
 	/**

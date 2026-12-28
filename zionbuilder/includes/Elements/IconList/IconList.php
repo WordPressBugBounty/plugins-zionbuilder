@@ -58,7 +58,7 @@ class IconList extends Element {
 	 * @return string The element icon
 	 */
 	public function get_element_icon() {
-		return 'icon-list';
+		return 'element-icon-list';
 	}
 
 	/**
@@ -181,6 +181,7 @@ class IconList extends Element {
 			'text',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'description' => esc_html__( 'Set the desired content for this element', 'zionbuilder' ),
 				'title'       => esc_html__( 'Content', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Enter item text', 'zionbuilder' ),
@@ -264,7 +265,6 @@ class IconList extends Element {
 				'render_tag' => 'icon',
 			]
 		);
-
 	}
 
 	/**
@@ -302,7 +302,7 @@ class IconList extends Element {
 		$index = 0;
 		foreach ( $icons as $config ) {
 			$this->render_single_icon( $config, $options, $index );
-			$index++;
+			++$index;
 
 		}
 	}

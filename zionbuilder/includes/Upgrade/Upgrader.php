@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Upgrader {
 	public function __construct() {
-		add_action( 'init', array( __CLASS__, 'check_for_updates' ), 5 );
+		add_action( 'init', [ __CLASS__, 'check_for_updates' ], 5 );
 		add_action( 'zionbuilder_run_update_callback', [ __CLASS__, 'run_update_callback' ] );
 	}
 
@@ -135,7 +135,7 @@ class Upgrader {
 						'zionbuilder-db-updates'
 					);
 					$version_upodates[] = $update_callback;
-					$loop++;
+					++$loop;
 				}
 			}
 		}

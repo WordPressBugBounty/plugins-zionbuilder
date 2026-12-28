@@ -23,7 +23,7 @@ class Performance {
 		if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
 			$script = $scripts->registered['jquery'];
 			if ( $script->deps ) {
-				$script->deps = array_diff( $script->deps, array( 'jquery-migrate' ) );
+				$script->deps = array_diff( $script->deps, [ 'jquery-migrate' ] );
 			}
 		}
 	}
@@ -36,14 +36,5 @@ class Performance {
 		remove_action( 'admin_print_styles', 'print_emoji_styles' );
 		remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 		remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
-		add_filter( 'tiny_mce_plugins', [ $this, 'disable_emojis_tinymce' ] );
-	}
-
-	public function disable_emojis_tinymce( $plugins ) {
-		if ( is_array( $plugins ) ) {
-			return array_diff( $plugins, array( 'wpemoji' ) );
-		} else {
-			return array();
-		}
 	}
 }

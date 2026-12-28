@@ -109,7 +109,11 @@ class Gutenberg implements IBaseIntegration {
 					'post_id'           => $post->ID,
 					'is_editor_enabled' => $post_instance->is_built_with_zion(),
 					'l10n'              => [
-						'wp_heartbeat_disabled' => esc_html__( 'WordPress Heartbeat is disabled. Zion builder requires it in order to function properly', 'zionbuilder' ),
+						'wp_heartbeat_disabled'   => esc_html__( 'WordPress Heartbeat is disabled. Zion builder requires it in order to function properly', 'zionbuilder' ),
+						'disable_confirm_title'   => esc_html__( 'Disable Zion Builder?', 'zionbuilder' ),
+						'disable_confirm_message' => esc_html__( 'Are you sure you want to disable Zion Builder on this page? The page will use the default WordPress editor instead.', 'zionbuilder' ),
+						'disable_confirm_cancel'  => esc_html__( 'Cancel', 'zionbuilder' ),
+						'disable_confirm_confirm' => esc_html__( 'Disable Zion Builder', 'zionbuilder' ),
 					],
 				],
 			]

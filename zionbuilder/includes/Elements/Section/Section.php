@@ -95,9 +95,9 @@ class Section extends Element {
 			'inner_content_width',
 			[
 				'type'             => 'select',
-				'description'      => esc_html__( 'Select the desired inner content type', 'zionbuilder' ),
 				'title'            => esc_html__( 'Inner content width', 'zionbuilder' ),
 				'default'          => '',
+				'layout'           => 'inline',
 				'options'          => [
 					[
 						'id'   => '',
@@ -171,6 +171,7 @@ class Section extends Element {
 				'description'        => esc_html__( 'Set the desired columns gap. This will affect all inner columns.', 'zionbuilder' ),
 				'title'              => esc_html__( 'Columns gap', 'zionbuilder' ),
 				'default'            => 'default',
+				'layout'             => 'inline',
 				'responsive_options' => true,
 				'options'            => [
 					[
@@ -215,6 +216,7 @@ class Section extends Element {
 				'description' => esc_html__( 'Select the HTML tag to use for this element. If you want to add a custom tag, make sure to only use letters and numbers', 'zionbuilder' ),
 				'title'       => esc_html__( 'HTML tag', 'zionbuilder' ),
 				'default'     => 'section',
+				'layout'      => 'inline',
 				'addable'     => true,
 				'filterable'  => true,
 				'options'     => [
@@ -274,7 +276,8 @@ class Section extends Element {
 		$options->add_option(
 			'inner_content_column_alignment_horizontal',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content horizontal alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content horizontal alignment', 'zionbuilder' ),
 				'show_responsive_buttons' => true,
@@ -318,10 +321,10 @@ class Section extends Element {
 		$options->add_option(
 			'inner_content_column_alignment_vertical',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content vertical alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content vertical alignment', 'zionbuilder' ),
-				'columns'                 => 5,
 				'show_responsive_buttons' => true,
 				'sync'                    => '_styles.inner_content_styles.styles.%%RESPONSIVE_DEVICE%%.default.justify-content',
 				'options'                 => [
@@ -362,7 +365,8 @@ class Section extends Element {
 		$options->add_option(
 			'inner_content_row_alignment_horizontal',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content horizontal alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content horizontal alignment', 'zionbuilder' ),
 				'show_responsive_buttons' => true,
@@ -406,10 +410,10 @@ class Section extends Element {
 		$options->add_option(
 			'inner_content_row_alignment_vertical',
 			[
-				'type'                    => 'custom_selector',
+				'type'                    => 'toggle_group',
+				'selection'               => 'single',
 				'description'             => esc_html__( 'Inner content vertical alignment layout', 'zionbuilder' ),
 				'title'                   => esc_html__( 'Inner content vertical alignment', 'zionbuilder' ),
-				'columns'                 => 5,
 				'show_responsive_buttons' => true,
 				'sync'                    => '_styles.inner_content_styles.styles.%%RESPONSIVE_DEVICE%%.default.align-items',
 				'options'                 => [
@@ -453,15 +457,15 @@ class Section extends Element {
 			[
 				'type'      => 'panel_accordion',
 				'title'     => __( 'Shape Dividers', 'zionbuilder' ),
-				'collapsed' => true,
+				'collapsed' => false,
 			]
 		);
 
 		$shape_dividers->add_option(
 			'shapes',
 			[
-				'type'  => 'shape_dividers',
-				'title' => __( 'Add a mask to your element', 'zionbuilder' ),
+				'type'       => 'shape_dividers',
+				'show_title' => false,
 			]
 		);
 	}

@@ -3,7 +3,6 @@
 namespace ZionBuilder;
 
 use ZionBuilder\Elements\Style;
-use ZionBuilder\Options\Schemas\StyleOptions;
 use ZionBuilder\Assets;
 
 // Prevent direct access
@@ -41,11 +40,24 @@ class CSSClasses {
 	 * @return bool
 	 */
 	public static function save_classes( $classes = [] ) {
-		// Regenerate global css
+		/*
+		 * Lets add-ons remove values the current user may not save. Receives the new styles and the saved ones.
+		 */
+		$classes = apply_filters( 'zionbuilder/styles/before_save', $classes, self::get_classes() );
+		$json    = wp_json_encode( $classes );
+
+		// Autosaves send the whole list every time. Skip the rebuild when nothing changed.
+		if ( $json === get_option( self::CLASSES_OPTION_KEY ) ) {
+			return true;
+		}
+
+		// Update the cache before the rebuild, so the css is generated from the new classes.
+		self::$cached_css_classes = json_decode( $json, true );
+		$saved                    = update_option( self::CLASSES_OPTION_KEY, $json );
+
 		Assets::compile_global_css();
 
-		// Also clear the cache
-		return update_option( self::CLASSES_OPTION_KEY, wp_json_encode( $classes ) );
+		return $saved;
 	}
 
 
@@ -56,9 +68,9 @@ class CSSClasses {
 	 */
 	public static function get_classes() {
 		if ( null === self::$cached_css_classes ) {
-			$saved_css_classes = get_option( self::CLASSES_OPTION_KEY );
-			// phpcs:ignore WordPress.PHP.DisallowShortTernary
-			self::$cached_css_classes = json_decode( $saved_css_classes, true ) ?: [];
+			$saved_css_classes        = get_option( self::CLASSES_OPTION_KEY );
+			$decoded_classes          = json_decode( (string) $saved_css_classes, true );
+			self::$cached_css_classes = is_array( $decoded_classes ) ? $decoded_classes : [];
 		}
 
 		return self::$cached_css_classes;
@@ -77,12 +89,12 @@ class CSSClasses {
 		if ( is_array( $css_classes ) ) {
 			foreach ( $css_classes as $class_config ) {
 				if ( isset( $class_config['id'] ) ) {
-					$options_schema = StyleOptions::get_options_instance();
-					$options_schema->set_model( $class_config );
-					$options_schema->parse_data();
-					$class_selector = '.zb .' . $class_config['id'];
-				
-					$css           .= Style::get_css_from_selector( [ $class_selector ], $options_schema->get_model() );
+					$class_selector = '.' . $class_config['id'];
+
+					// Resolves dynamic data (e.g. global colors)
+					$class_model = apply_filters( 'zionbuilder/options/model_parse', $class_config );
+
+					$css .= Style::get_css_from_selector( [ $class_selector ], $class_model );
 				}
 			}
 		}

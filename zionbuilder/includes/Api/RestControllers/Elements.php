@@ -93,5 +93,4 @@ class Elements extends RestApiController {
 			]
 		);
 	}
-
 }

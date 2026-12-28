@@ -5,6 +5,7 @@ namespace ZionBuilder\Elements\ImageBox;
 use ZionBuilder\Elements\Element;
 use ZionBuilder\Utils;
 use ZionBuilder\Plugin;
+use ZionBuilder\WPMedia;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -96,6 +97,27 @@ class ImageBox extends Element {
 		);
 
 		$options->add_option(
+			'alt_text',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Alt text', 'zionbuilder' ),
+				'description' => esc_html__( 'Describe the image for screen readers. Leave empty to use the image alt text from the media library.', 'zionbuilder' ),
+				'placeholder' => esc_html__( 'Image alt text', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
+			'decorative_image',
+			[
+				'type'        => 'checkbox_switch',
+				'default'     => false,
+				'layout'      => 'inline',
+				'title'       => esc_html__( 'Decorative image', 'zionbuilder' ),
+				'description' => esc_html__( 'Mark the image as decorative. Screen readers will ignore it and the alt attribute will be empty.', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
 			'position',
 			[
 				'type'             => 'select',
@@ -129,7 +151,30 @@ class ImageBox extends Element {
 		$options->add_option(
 			'align',
 			[
-				'type'             => 'text_align',
+				'type'             => 'toggle_group',
+				'selection'        => 'single',
+				'options'          => [
+					[
+						'id'   => 'left',
+						'icon' => 'align--left',
+						'name' => __( 'Align left', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'center',
+						'icon' => 'align--center',
+						'name' => __( 'Align center', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'right',
+						'icon' => 'align--right',
+						'name' => __( 'Align right', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'justify',
+						'icon' => 'align--justify',
+						'name' => __( 'Justify', 'zionbuilder' ),
+					],
+				],
 				'title'            => __( 'Align', 'zionbuilder' ),
 				'description'      => __( 'Select the desired alignment.', 'zionbuilder' ),
 				'dependency'       => [
@@ -152,6 +197,7 @@ class ImageBox extends Element {
 			'title',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'description' => esc_html__( 'Set the desired title.', 'zionbuilder' ),
 				'title'       => esc_html__( 'Image box title', 'zionbuilder' ),
 				'default'     => esc_html__( 'Just a sample title.', 'zionbuilder' ),
@@ -211,7 +257,7 @@ class ImageBox extends Element {
 			[
 				'type'    => 'editor',
 				'title'   => esc_html__( 'Description text', 'zionbuilder' ),
-				'default' => sprintf( '<p>%s</p>', __( 'Just a sample text from heading element.', 'zionbuilder' ) ),
+				'default' => sprintf( '<p>%s</p>', __( 'Just a sample text.', 'zionbuilder' ) ),
 			]
 		);
 	}
@@ -285,6 +331,11 @@ class ImageBox extends Element {
 		$title       = $options->get_value( 'title' );
 		$description = $options->get_value( 'description' );
 		$title_tag   = $options->get_value( 'title_tag', 'h3' );
+		$alt_text    = WPMedia::resolve_image_alt(
+			isset( $image['image'] ) ? $image['image'] : '',
+			$options->get_value( 'alt_text' ),
+			$options->get_value( 'decorative_image' )
+		);
 
 		$combined_title_attr = $this->render_attributes->get_combined_attributes( 'title_styles', [ 'class' => 'zb-el-imageBox-title' ] );
 		$combined_desc_attr  = $this->render_attributes->get_combined_attributes( 'description_styles', [ 'class' => 'zb-el-imageBox-description' ] );
@@ -295,6 +346,7 @@ class ImageBox extends Element {
 		>
 			<img
 				src="<?php echo esc_attr( $image['image'] ); ?>"
+				alt="<?php echo esc_attr( $alt_text ); ?>"
 				<?php echo $this->render_attributes->get_attributes_as_string( 'image_styles', [ 'class' => 'zb-el-imageBox-image' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			/>
 		</div>

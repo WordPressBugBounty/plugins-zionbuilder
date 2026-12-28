@@ -2,6 +2,7 @@
 
 namespace ZionBuilder;
 
+use ZionBuilder\Library\LibraryDependencies;
 use ZionBuilder\Templates;
 
 // Prevent direct access
@@ -24,6 +25,13 @@ class ImportExport {
 	 * @var string
 	 */
 	private $url_placeholder = 'ZION_URL_PLACEHOLDER';
+
+	/**
+	 * The classes and variables report of the last import_template() call
+	 *
+	 * @var array<string, mixed>
+	 */
+	private $import_dependencies = [];
 
 	/**
 	 * Holds the allowed file types on export
@@ -110,7 +118,7 @@ class ImportExport {
 
 		// Don't do anything if the template data is empty or invalid
 		if ( empty( $template_name ) ) {
-			return new \WP_Error( 'Invalid template data', __( 'The template data is empty or invalid. Export aborted.', 'zionbuilder' ) );
+			return new \WP_Error( 'invalid_template_data', __( 'The template data is empty or invalid. Export aborted.', 'zionbuilder' ) );
 		}
 
 		// if the zip was created return the zip link
@@ -143,7 +151,7 @@ class ImportExport {
 	public function create_zip( $template_name, $data_config ) {
 		// check if zipArchive class exists
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			return new \WP_Error( 'Export failed', esc_html__( 'ZipArchive class is not installed on your server.', 'zionbuilder' ) );
+			return new \WP_Error( 'export_failed', esc_html__( 'ZipArchive class is not installed on your server.', 'zionbuilder' ) );
 		}
 
 		$this->zip = new \ZipArchive();
@@ -167,6 +175,11 @@ class ImportExport {
 		// change default images url and add template images inside the zip
 		if ( ! empty( $data_config ) ) {
 			$this->add_template_images( $data_config, 'export' );
+		}
+
+		// add the classes and variables the template uses, so the package keeps its styles on another site
+		if ( is_array( $data_config ) && isset( $data_config['template_data'] ) ) {
+			$data_config[ LibraryDependencies::KEY ] = LibraryDependencies::export_dependencies( $data_config['template_data'] );
 		}
 
 		// add the template data in zip in json format
@@ -277,9 +290,52 @@ class ImportExport {
 		$path = str_replace( $this->url_placeholder, '', $file[0] );
 
 		// Upload media file
-		$this->upload_media( $path );
+		$result = $this->upload_media( $path );
+		if ( is_wp_error( $result ) ) {
+			return $file[0];
+		}
 
 		return $this->upload_dir_url . $path;
+	}
+
+	/**
+	 * Resolve a relative path against a base directory.
+	 * Returns the absolute path only when it stays inside the base.
+	 *
+	 * @param string $base_dir      Absolute base directory.
+	 * @param string $relative_path Path from the import JSON (may contain ..).
+	 *
+	 * @return string|false Absolute path on success, false when outside the base.
+	 */
+	public static function resolve_path_inside( $base_dir, $relative_path ) {
+		$base     = rtrim( str_replace( '\\', '/', (string) $base_dir ), '/' );
+		$joined   = $base . '/' . ltrim( str_replace( '\\', '/', (string) $relative_path ), '/' );
+		$absolute = isset( $joined[0] ) && '/' === $joined[0];
+		$parts    = [];
+
+		foreach ( explode( '/', $joined ) as $part ) {
+			if ( '' === $part || '.' === $part ) {
+				continue;
+			}
+
+			if ( '..' === $part ) {
+				if ( empty( $parts ) ) {
+					return false;
+				}
+				array_pop( $parts );
+				continue;
+			}
+
+			$parts[] = $part;
+		}
+
+		$resolved = ( $absolute ? '/' : '' ) . implode( '/', $parts );
+
+		if ( $resolved !== $base && 0 !== strpos( $resolved . '/', $base . '/' ) ) {
+			return false;
+		}
+
+		return $resolved;
 	}
 
 	/**
@@ -296,9 +352,12 @@ class ImportExport {
 			return null;
 		}
 
-		$file_name   = basename( $path );
-		$upload_path = $this->upload_dir_path . str_replace( $file_name, '', $path );
-		$save_path   = $this->upload_dir_path . $path;
+		$save_path = self::resolve_path_inside( $this->upload_dir_path, $path );
+		if ( false === $save_path ) {
+			return new \WP_Error( 'invalid_path', __( 'Invalid media path.', 'zionbuilder' ) );
+		}
+
+		$upload_path = dirname( $save_path );
 		$temp_path   = $this->temp_location . '/images' . $path;
 
 		// create file path if it doesn't exist
@@ -353,7 +412,7 @@ class ImportExport {
 
 		// check if is a valid import resource
 		if ( empty( $file ) ) {
-			return new \WP_Error( 'Import failed', __( 'Empty import resource', 'zionbuilder' ) );
+			return new \WP_Error( 'import_failed', __( 'Empty import resource', 'zionbuilder' ) );
 		}
 
 		// check if is a valid file
@@ -369,22 +428,41 @@ class ImportExport {
 				break;
 		}
 
+		$this->import_dependencies = [];
+
 		$content_data = $this->insert_template_package( $file['file']['tmp_name'] );
 
 		if ( is_wp_error( $content_data ) ) {
 			return $content_data;
 		}
 
+		// The editor adds the created classes and variables to its own lists (its page save writes them back)
+		$this->import_dependencies = array_intersect_key(
+			$content_data,
+			array_flip( [ LibraryDependencies::REPORT_KEY, LibraryDependencies::SITE_KEY ] )
+		);
+
 		// create a new template and update post meta
-		$template_name = ! empty( $content_data['template_name'] ) ? $content_data['template_name'] : esc_html__( 'My Template', 'zionbuilder' );
+		// Packages name the template in template_name; some hand-made or older ones use title
+		$template_name = $content_data['template_name'] ?? $content_data['title'] ?? '';
+		$template_name = is_string( $template_name ) && '' !== trim( $template_name ) ? $template_name : esc_html__( 'My Template', 'zionbuilder' );
 		$template_id   = Templates::create_template( $template_name, $content_data );
 
 		// set the metafields for the newly created template
 		if ( ! $template_id ) {
-			return new \WP_Error( 'Import failed', __( 'The newly template was not created.', 'zionbuilder' ) );
+			return new \WP_Error( 'import_failed', __( 'The newly template was not created.', 'zionbuilder' ) );
 		}
 
 		return $template_id;
+	}
+
+	/**
+	 * The classes and variables report of the last import_template() call
+	 *
+	 * @return array<string, mixed> Empty, or LibraryDependencies::REPORT_KEY and SITE_KEY.
+	 */
+	public function get_import_dependencies() {
+		return $this->import_dependencies;
 	}
 
 	public function insert_template_package( $file_path ) {
@@ -420,7 +498,7 @@ class ImportExport {
 			// remove the temp directory
 			FileSystem::get_file_system()->delete( $temp_location, true );
 			// send a wp error
-			return new \WP_Error( 'Import failed', __( 'No configuration file found inside uploaded zip.', 'zionbuilder' ) );
+			return new \WP_Error( 'import_failed', __( 'No configuration file found inside uploaded zip.', 'zionbuilder' ) );
 		}
 
 		// check for template data
@@ -430,16 +508,27 @@ class ImportExport {
 			// remove the temp directory
 			FileSystem::get_file_system()->delete( $temp_location, true );
 			// send error
-			return new \WP_Error( 'Import failed', __( 'The template configuration file is empty. There are no elements found.', 'zionbuilder' ) );
+			return new \WP_Error( 'import_failed', __( 'The template configuration file is empty. There are no elements found.', 'zionbuilder' ) );
 		}
 
 		// replace dummy url with the new site uploads directory & uploads all assets from zip file
 		$this->add_template_images( $content_data, 'import' );
 
+		// match the package's classes and variables to this site, and rewrite the template to the site's ids
+		if ( ! empty( $content_data[ LibraryDependencies::KEY ] ) ) {
+			$content_data = LibraryDependencies::import_dependencies( $content_data );
+		}
+
 		// Cleanup temp
 		FileSystem::get_file_system()->delete( $temp_location, true );
 
-		return $content_data;
+		/**
+		 * Filters an imported template package before it is used (saved as a template or inserted).
+		 * Data added through 'zionbuilder/templates/export' can be restored here.
+		 *
+		 * @param array $content_data The package: template_name, template_type, template_data and any added keys.
+		 */
+		return apply_filters( 'zionbuilder/templates/import', $content_data );
 	}
 
 	/**

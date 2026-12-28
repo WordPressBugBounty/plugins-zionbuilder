@@ -96,9 +96,33 @@ class Alert extends Element {
 		);
 
 		$options->add_option(
+			'live_region',
+			[
+				'type'    => 'select',
+				'title'   => esc_html__( 'Live region', 'zionbuilder' ),
+				'default' => 'alert',
+				'options' => [
+					[
+						'name' => esc_html__( 'Alert (assertive)', 'zionbuilder' ),
+						'id'   => 'alert',
+					],
+					[
+						'name' => esc_html__( 'Status (polite)', 'zionbuilder' ),
+						'id'   => 'status',
+					],
+					[
+						'name' => esc_html__( 'None', 'zionbuilder' ),
+						'id'   => 'none',
+					],
+				],
+			]
+		);
+
+		$options->add_option(
 			'title',
 			[
 				'type'    => 'text',
+				'ai_copy' => true,
 				'title'   => esc_html__( 'Title', 'zionbuilder' ),
 				'default' => esc_html__( 'This is an Alert', 'zionbuilder' ),
 			]
@@ -183,7 +207,6 @@ class Alert extends Element {
 		// Using helper methods will go through caching policy
 		$this->enqueue_editor_script( Plugin::instance()->scripts->get_script_url( 'elements/Alert/editor', 'js' ) );
 		wp_enqueue_script( 'zb-element-alert', Plugin::instance()->scripts->get_script_url( 'elements/Alert/frontend', 'js' ), [], Plugin::instance()->get_version(), true );
-
 	}
 
 	/**
@@ -201,6 +224,21 @@ class Alert extends Element {
 	}
 
 	/**
+	 * Sets the wrapper live region role
+	 *
+	 * @param \ZionBuilder\Options\Options $options
+	 *
+	 * @return void
+	 */
+	public function before_render( $options ) {
+		$live_region = $options->get_value( 'live_region', 'alert' );
+
+		if ( 'alert' === $live_region || 'status' === $live_region ) {
+			$this->render_attributes->add( 'wrapper', 'role', $live_region );
+		}
+	}
+
+	/**
 	 * Renders the element based on options
 	 *
 	 * @param \ZionBuilder\Options\Options $options
@@ -213,7 +251,10 @@ class Alert extends Element {
 		$show_dismiss = $options->get_value( 'show_dismiss' );
 
 		if ( $show_dismiss ) {
-			echo '<span class="zb-el-alert__closeIcon"></span>';
+			printf(
+				'<button type="button" class="zb-el-alert__closeIcon" aria-label="%s"></button>',
+				esc_attr__( 'Close', 'zionbuilder' )
+			);
 		}
 
 		if ( ! empty( $title ) ) {

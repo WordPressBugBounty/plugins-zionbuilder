@@ -50,7 +50,13 @@ class Link extends Element {
 	}
 
 	public function get_wrapper_tag( $options ) {
-		return 'a';
+		$link = $options->get_value( 'link', false );
+
+		if ( is_array( $link ) && ! empty( $link['link'] ) ) {
+			return 'a';
+		}
+
+		return 'span';
 	}
 
 	/**
@@ -65,6 +71,7 @@ class Link extends Element {
 			'content',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'description' => esc_html__( 'Set the desired content for this element', 'zionbuilder' ),
 				'title'       => esc_html__( 'Content', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Enter text', 'zionbuilder' ),
@@ -75,8 +82,8 @@ class Link extends Element {
 		$options->add_option(
 			'link',
 			[
-				'type'        => 'link',
-				'title'       => __( 'Link', 'zionbuilder' ),
+				'type'  => 'link',
+				'title' => __( 'Link', 'zionbuilder' ),
 			]
 		);
 	}
@@ -116,12 +123,6 @@ class Link extends Element {
 	 * @return void
 	 */
 	public function render( $options ) {
-		$link = $options->get_value( 'link', false );
-
-		if ( ! empty( $link['link'] ) ) {
-			$this->attach_link_attributes( 'wrapper', $link );
-		}
-
 		echo $options->get_value( 'content' ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }

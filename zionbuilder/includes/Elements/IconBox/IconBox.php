@@ -118,7 +118,30 @@ class IconBox extends Element {
 		$options->add_option(
 			'align',
 			[
-				'type'             => 'text_align',
+				'type'             => 'toggle_group',
+				'selection'        => 'single',
+				'options'          => [
+					[
+						'id'   => 'left',
+						'icon' => 'align--left',
+						'name' => __( 'Align left', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'center',
+						'icon' => 'align--center',
+						'name' => __( 'Align center', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'right',
+						'icon' => 'align--right',
+						'name' => __( 'Align right', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'justify',
+						'icon' => 'align--justify',
+						'name' => __( 'Justify', 'zionbuilder' ),
+					],
+				],
 				'title'            => __( 'Align', 'zionbuilder' ),
 				'description'      => __( 'Select the desired alignment.', 'zionbuilder' ),
 				'dependency'       => [
@@ -141,6 +164,7 @@ class IconBox extends Element {
 			'title',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'description' => esc_html__( 'Set the desired title.', 'zionbuilder' ),
 				'title'       => esc_html__( 'Title', 'zionbuilder' ),
 				'default'     => esc_html__( 'Just a sample title.', 'zionbuilder' ),
@@ -200,10 +224,9 @@ class IconBox extends Element {
 			[
 				'type'    => 'editor',
 				'title'   => esc_html__( 'Description text', 'zionbuilder' ),
-				'default' => sprintf( '<p>%s</p>', __( 'Just a sample text from heading element.', 'zionbuilder' ) ),
+				'default' => sprintf( '<p>%s</p>', __( 'Just a sample text.', 'zionbuilder' ) ),
 			]
 		);
-
 	}
 
 	/**
@@ -247,7 +270,6 @@ class IconBox extends Element {
 				'render_tag' => 'spacer',
 			]
 		);
-
 	}
 
 	/**

@@ -197,7 +197,7 @@ class Separator extends Element {
 		$options->add_group(
 			'padding',
 			[
-				'type'                    => 'dimensions',
+				'type'                    => 'box_model',
 				'title'                   => __( 'Padding', 'zionbuilder' ),
 				'description'             => __( 'Choose the desired padding for this element.', 'zionbuilder' ),
 				'min'                     => 0,
@@ -206,24 +206,28 @@ class Separator extends Element {
 				'show_responsive_buttons' => true,
 				'dimensions'              => [
 					[
-						'name' => 'top',
-						'icon' => 'padding-top',
-						'id'   => 'padding-top',
+						'name'     => 'top',
+						'icon'     => 'padding-top',
+						'id'       => 'padding-top',
+						'opposite' => 'padding-bottom',
 					],
 					[
-						'name' => 'right',
-						'icon' => 'padding-right',
-						'id'   => 'padding-right',
+						'name'     => 'bottom',
+						'icon'     => 'padding-bottom',
+						'id'       => 'padding-bottom',
+						'opposite' => 'padding-top',
 					],
 					[
-						'name' => 'bottom',
-						'icon' => 'padding-bottom',
-						'id'   => 'padding-bottom',
+						'name'     => 'left',
+						'icon'     => 'padding-left',
+						'id'       => 'padding-left',
+						'opposite' => 'padding-right',
 					],
 					[
-						'name' => 'left',
-						'icon' => 'padding-left',
-						'id'   => 'padding-left',
+						'name'     => 'right',
+						'icon'     => 'padding-right',
+						'id'       => 'padding-right',
+						'opposite' => 'padding-left',
 					],
 				],
 			]
@@ -232,7 +236,7 @@ class Separator extends Element {
 		$options->add_group(
 			'margin',
 			[
-				'type'                    => 'dimensions',
+				'type'                    => 'box_model',
 				'title'                   => __( 'Margin', 'zionbuilder' ),
 				'description'             => __( 'Choose the desired margin for this element.', 'zionbuilder' ),
 				'min'                     => -99999,
@@ -241,24 +245,28 @@ class Separator extends Element {
 				'show_responsive_buttons' => true,
 				'dimensions'              => [
 					[
-						'name' => 'top',
-						'icon' => 'margin-top',
-						'id'   => 'margin-top',
+						'name'     => 'top',
+						'icon'     => 'margin-top',
+						'id'       => 'margin-top',
+						'opposite' => 'margin-bottom',
 					],
 					[
-						'name' => 'right',
-						'icon' => 'margin-right',
-						'id'   => 'margin-right',
+						'name'     => 'bottom',
+						'icon'     => 'margin-bottom',
+						'id'       => 'margin-bottom',
+						'opposite' => 'margin-top',
 					],
 					[
-						'name' => 'bottom',
-						'icon' => 'margin-bottom',
-						'id'   => 'margin-bottom',
+						'name'     => 'left',
+						'icon'     => 'margin-left',
+						'id'       => 'margin-left',
+						'opposite' => 'margin-right',
 					],
 					[
-						'name' => 'left',
-						'icon' => 'margin-left',
-						'id'   => 'margin-left',
+						'name'     => 'right',
+						'icon'     => 'margin-right',
+						'id'       => 'margin-right',
+						'opposite' => 'margin-left',
 					],
 				],
 			]
@@ -405,6 +413,5 @@ class Separator extends Element {
 				'render_tag' => 'separator_item',
 			]
 		);
-
 	}
 }

@@ -2,7 +2,6 @@
 
 namespace ZionBuilder\Options\Schemas;
 
-use ZionBuilder\Options\Options;
 use ZionBuilder\Options\BaseSchema;
 
 // Prevent direct access
@@ -13,91 +12,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Class Shadow
  *
+ * The shadow layer options now live in JS (src/common/composables/schemas/shadow.ts). Extend them with the
+ * `zionbuilder/schema/shadow` JS filter. This class is kept so older code that calls it keeps working.
+ *
+ * @deprecated 3.6.18
+ *
  * @package ZionBuilder\Options\Schemas
  */
 class Shadow extends BaseSchema {
 	/**
+	 * @deprecated 3.6.18
+	 *
 	 * @return array
 	 */
 	public static function get_schema() {
-		$shadow_options = new Options( 'zionbuilder/schema/shadow' );
+		_deprecated_function( __METHOD__, '3.6.18', 'the zionbuilder/schema/shadow JS filter' );
 
-		$shadow_options->add_option(
-			'offset-x',
-			[
-				'type'           => 'number_unit',
-				'layout'         => 'inline',
-				'width'          => 50,
-				'label-position' => 'left',
-				'label-icon'     => 'horizontal',
-				'label-title'    => esc_html__( 'Horizontal distance', 'zionbuilder' ),
-				'min'            => -999,
-				'max'            => 999,
-			]
-		);
+		return [];
+	}
 
-		$shadow_options->add_option(
-			'offset-y',
-			[
-				'type'           => 'number_unit',
-				'layout'         => 'inline',
-				'width'          => 50,
-				'label-position' => 'right',
-				'label-icon'     => 'vertical',
-				'label-title'    => esc_html__( 'Vertical distance', 'zionbuilder' ),
-				'min'            => -999,
-				'max'            => 999,
-			]
-		);
-
-		$shadow_options->add_option(
-			'blur',
-			[
-				'type'           => 'number_unit',
-				'layout'         => 'inline',
-				'width'          => 50,
-				'label-position' => 'left',
-				'label-icon'     => 'blur',
-				'label-title'    => esc_html__( 'Blur', 'zionbuilder' ),
-				'min'            => 0,
-				'max'            => 999,
-			]
-		);
-
-		$shadow_options->add_option(
-			'spread',
-			[
-				'type'           => 'number_unit',
-				'layout'         => 'inline',
-				'width'          => 50,
-				'label-position' => 'right',
-				'label-icon'     => 'spread',
-				'label-title'    => esc_html__( 'Spread', 'zionbuilder' ),
-				'min'            => -999,
-				'max'            => 999,
-			]
-		);
-
-		$shadow_options->add_option(
-			'color',
-			[
-				'type'      => 'colorpicker',
-				'width'     => 50,
-				'title'     => __( 'Shadow color', 'zionbuilder' ),
-				'css_class' => 'znpb-shadow-option--ptop znpb-shadow-option__colorpicker',
-			]
-		);
-
-		$shadow_options->add_option(
-			'inset',
-			[
-				'type'      => 'checkbox_switch',
-				'width'     => 50,
-				'title'     => __( 'Inset?', 'zionbuilder' ),
-				'css_class' => 'znpb-shadow-option--ptop',
-			]
-		);
-
-		return $shadow_options->get_schema();
+	/**
+	 * Warns when code still hooks the old PHP action, which no longer fires
+	 *
+	 * @deprecated 3.6.18
+	 *
+	 * @return void
+	 */
+	public static function maybe_warn_deprecated_hook() {
+		if ( has_action( 'zionbuilder/schema/shadow' ) ) {
+			_deprecated_hook( 'zionbuilder/schema/shadow', '3.6.18', 'the zionbuilder/schema/shadow JS filter (window.zb.hooks.addFilter)' );
+		}
 	}
 }

@@ -32,7 +32,11 @@ class PageOptions extends BaseSchema {
 			],
 		];
 
-		$templates = get_page_templates( null, $post_type );
+		if ( ! function_exists( 'get_page_templates' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/theme.php';
+		}
+
+		$templates = \get_page_templates( null, $post_type );
 		ksort( $templates );
 		foreach ( $templates as $name => $id ) {
 			$page_template_option[] = [
@@ -41,34 +45,24 @@ class PageOptions extends BaseSchema {
 			];
 		}
 
-		$page_options_tab = $page_options->add_group(
-			'page-options-group',
-			[
-				'title' => esc_html__( 'Page options', 'zionbuilder' ),
-				'type'  => 'accordion_menu',
-			]
-		);
-
 		if ( post_type_supports( $post_type, 'title' ) ) {
-			$page_options_tab->add_option(
+			$page_options->add_option(
 				'post_title',
 				[
 					'type'        => 'text',
-					'description' => esc_html__( 'Enter the desired page title', 'zionbuilder' ),
 					'title'       => esc_html__( 'Page title', 'zionbuilder' ),
 					'placeholder' => esc_html__( 'Enter page title', 'zionbuilder' ),
 				]
 			);
 		}
 
-		$page_options_tab->add_option(
+		$page_options->add_option(
 			'post_status',
 			[
-				'type'        => 'select',
-				'description' => esc_html__( 'Select the page status.', 'zionbuilder' ),
-				'title'       => esc_html__( 'Page status', 'zionbuilder' ),
-				'default'     => 'publish',
-				'options'     => [
+				'type'    => 'select',
+				'title'   => esc_html__( 'Page status', 'zionbuilder' ),
+				'default' => 'publish',
+				'options' => [
 					[
 						'id'   => 'publish',
 						'name' => esc_html__( 'Publish', 'zionbuilder' ),
@@ -89,31 +83,29 @@ class PageOptions extends BaseSchema {
 			]
 		);
 
-		$page_options_tab->add_option(
+		$page_options->add_option(
 			'page_template',
 			[
-				'type'        => 'select',
-				'description' => esc_html__( 'Select the desired page layout.', 'zionbuilder' ),
-				'title'       => esc_html__( 'Page layout', 'zionbuilder' ),
-				'default'     => 'default',
-				'options'     => $page_template_option,
-				'on_change'   => 'refresh_iframe',
+				'type'      => 'select',
+				'title'     => esc_html__( 'Page layout', 'zionbuilder' ),
+				'default'   => 'default',
+				'options'   => $page_template_option,
+				'on_change' => 'refresh_iframe',
 			]
 		);
 
 		if ( post_type_supports( $post_type, 'thumbnail' ) ) {
-			$page_options_tab->add_option(
+			$page_options->add_option(
 				'page_thumbnail',
 				[
-					'type'        => 'image',
-					'save-type'   => 'id',
-					'description' => esc_html__( 'Choose the desired page featured image.', 'zionbuilder' ),
-					'title'       => esc_html__( 'Page featured image', 'zionbuilder' ),
+					'type'      => 'image',
+					'save-type' => 'id',
+					'title'     => esc_html__( 'Page featured image', 'zionbuilder' ),
 				]
 			);
 		}
 
-		$smooth_scroll = $page_options_tab->add_group(
+		$smooth_scroll = $page_options->add_group(
 			'smooth-scroll-group',
 			[
 				'type'      => 'panel_accordion',
@@ -128,7 +120,7 @@ class PageOptions extends BaseSchema {
 				'type'        => 'custom_selector',
 				'title'       => esc_html__( 'Enable smooth scroll', 'zionbuilder' ),
 				'description' => esc_html__( 'Enable smooth scroll on this page or use the global setting', 'zionbuilder' ),
-				'default' => '',
+				'default'     => '',
 				'options'     => [
 					[
 						'name' => __( 'Use general setting', 'zionbuilder' ),
@@ -142,7 +134,7 @@ class PageOptions extends BaseSchema {
 						'name' => __( 'No', 'zionbuilder' ),
 						'id'   => 0,
 					],
-				]
+				],
 			]
 		);
 
@@ -152,7 +144,7 @@ class PageOptions extends BaseSchema {
 				'type'        => 'custom_selector',
 				'title'       => esc_html__( 'Preserve browser history', 'zionbuilder' ),
 				'description' => esc_html__( 'When enabled, the link hash will be added to the browser URL.', 'zionbuilder' ),
-				'default' => '',
+				'default'     => '',
 				'options'     => [
 					[
 						'name' => __( 'Use general setting', 'zionbuilder' ),
@@ -166,12 +158,11 @@ class PageOptions extends BaseSchema {
 						'name' => __( 'No', 'zionbuilder' ),
 						'id'   => 0,
 					],
-				]
+				],
 			]
 		);
 
-
-		$custom_css_group = $page_options_tab->add_group(
+		$custom_css_group = $page_options->add_group(
 			'custom-css-group',
 			[
 				'type'      => 'panel_accordion',
@@ -190,7 +181,7 @@ class PageOptions extends BaseSchema {
 			]
 		);
 
-		$custom_js_group = $page_options_tab->add_group(
+		$custom_js_group = $page_options->add_group(
 			'custom-js-group',
 			[
 				'type'      => 'panel_accordion',

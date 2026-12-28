@@ -40,11 +40,11 @@ class Polylang implements IBaseIntegration {
 		add_filter( 'zionbuilderpro/theme/template_post_id', [ $this, 'change_post_id' ], 10 );
 		add_filter( 'zionbuilder/shortcode/post_id', [ $this, 'change_post_id' ], 10 );
 		add_filter( 'pll_get_post_types', [ __CLASS__, 'enable_polylang_for_zion_templates' ], 10 );
-		add_action( 'zionbuilder/post/after_save', [__CLASS__, 'set_default_language'] );
+		add_action( 'zionbuilder/post/after_save', [ __CLASS__, 'set_default_language' ] );
 	}
 
 	public static function set_default_language( $post_id ) {
-		if (function_exists('pll_is_translated_post_type') && \pll_is_translated_post_type(get_post_type($post_id))) {
+		if ( function_exists( 'pll_is_translated_post_type' ) && \pll_is_translated_post_type( get_post_type( $post_id ) ) ) {
 			$lang = \pll_get_post_language( $post_id );
 			if ( empty( $lang ) ) {
 				\pll_set_post_language( $post_id, pll_default_language() );
@@ -54,10 +54,10 @@ class Polylang implements IBaseIntegration {
 
 	/**
 	 * Enables polylang for zion templates
-	 * 
+	 *
 	 * @since 3.6.6
 	 */
-	public static function enable_polylang_for_zion_templates($post_types) {
+	public static function enable_polylang_for_zion_templates( $post_types ) {
 		$post_types[] = 'zion_template';
 		return $post_types;
 	}
@@ -65,9 +65,9 @@ class Polylang implements IBaseIntegration {
 	/**
 	 * Sets the proper post id for polylang translated pages
 	 *
-	 * @param string $post_id The preview content
+	 * @param int $post_id The post id
 	 *
-	 * @return string The preview content
+	 * @return int The translated post id
 	 */
 	public function change_post_id( $post_id ) {
 		if ( function_exists( 'pll_get_post' ) ) {

@@ -3,7 +3,7 @@ Contributors: zionbuilder
 Tags: page builder, editor, visual editor, drag and drop, website builder
 Requires at least: 6.0.0
 Tested up to: 6.9
-Stable tag: 3.6.17
+Stable tag: 4.0.0
 Requires PHP: 7.0.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -180,6 +180,329 @@ The answer is definitely yes. If you run any kind of commercial business based o
 Please report security bugs found in the source code of the ZionBuilder plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/ab92b9d2-40bd-45d7-a330-b511cac63fdd). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
 == Changelog ==
+= 4.0.0 =
+Added: New editor interface
+Added: Variables manager
+Added: Improved options for responsive devices
+Added: Element CSS selector mode performance option (class or ID)
+Added: Variables manager in the editor, with collections and folders for color and gradient variables
+Added: Upload SVG icons directly from the icon option in the editor
+Added: "My icons" pack in the Icon Library for your uploaded icons
+Added: "Use icon fonts" performance option for sites that rely on the old icon font markup
+Added: New editor top bar with page switcher, page creation, publish menu and devices bar
+Added: Editable breakpoints
+Added: New Structure, Add Elements, Element Options, Global Settings and History panels
+Added: CSS Classes manager with a class directory, categories and editor
+Added: Global and per-page element type styles
+Added: Multiple shape dividers per element
+Added: Hovering a class in the CSS Class Manager shows a preview of its styles
+Added: Welcome step in getting started with sign-in benefits (online library and latest news)
+Added: Keyboard shortcuts are listed in the logo menu
+Added: Backgrounds can stack several color, gradient and image layers. Layers can be reordered by drag and drop, duplicated and hidden
+Added: Color options have a variables button that opens a separate variables picker
+Added: Hovering a selector in the element Styling tab shows the CSS its styles generate
+Added: Alt text and "Decorative image" options for the Image, Image Box, Gallery, Image Slider and Testimonial elements
+Added: Refresh button on the Account page, to load plan and license changes right away
+Added: Sign in to your Zion Builder account from the getting started screen and manage the connection from the new Account page
+Added: A "Container width" size variable in the Site variables collection, used by the starter templates instead of a hardcoded width
+Added: The background video option is available again as a layer in the Background option, with existing background videos shown as editable layers
+Added: Previous and next arrow icons for the Image Slider, so you can replace the default arrows with any icon
+Added: Right-click a variable in the variables manager to open its actions menu at the cursor
+Added: A Theme item in the Zion Builder menu shows the current light, dark or system icon and cycles through the modes when clicked
+Added: Empty libraries explain what to save or import to fill them
+Added: Right-click a local library item to open its actions menu
+Added: Drop .zip files exported from Zion Builder on the Local library to import them, without opening the Import screen
+Added: Undo and redo for Theme Styles edits
+Added: Inserting a page or template whose classes clash with yours asks what to do with each one: import it as a copy, use your class or replace your class styles. A message says how many classes and variables were imported
+Added: Site styles button in the editor top bar: style headings, links, lists, quotes, tables, buttons and form fields for the whole site (Theme Styles), with the Variables and Class managers in the same panel. Theme Styles apply with the Zion theme and in Themeless mode
+Added: Switching to the Zion theme or Themeless mode the first time gives the site starter Theme Styles (system font, heading sizes, links, lists, tables, buttons and form fields)
+Added: Style Book in the Theme Styles menu: the preview shows every element Theme Styles can style, and clicking one opens it for editing
+Added: Export and import Theme Styles as a JSON file, go back to the starter styles, or delete them all
+Added: Theme step in the getting started wizard: keep your current theme or install the lightweight Zion theme
+Added: A Saved tab in the Add elements panel lists your saved elements and templates; click one to insert a copy after the selected element
+Added: A Library button in the top bar opens the template library again
+Added: Developer filter zionbuilder/templates/import to restore data that zionbuilder/templates/export added to an exported template
+Added: Developer filters to add actions to the element right-click menu (zionbuilder/editor/elementMenu/actions) and tabs to the Add elements panel (zionbuilder/editor/addElements/tabs). Library source types can also choose what their items insert. A library source can refuse to delete an item (zionbuilder/library/can_delete_item)
+Added: Right-clicking a selector header in the element options opens its actions menu
+Added: Shared Tabs and CustomSelector UI components styled like shadcn tabs
+Added: Dropdown menu radio, group and separator components for shadcn-style selectors
+Added: Image options accept a direct image URL in addition to the media library
+Added: Getting started wizard to set the site title, logo, favicon and primary color after activating the plugin
+Added: Ability to save gradients
+Added: Tooltip symbol, visibility and style options for Progress Bars
+Added: A toggle group option type (toggle_group) for text or icon choices, single or multiple selection, with an icon filter
+Added: Number-unit style options can link a size variable: pick one in fields such as font size or padding, unlink to keep its value as plain text
+Added: Background image layers can link an image variable: pick one in a layer, unlink to keep its raw URL
+Improved: Better accessibility in elements: buttons and alert dismiss controls use real buttons, map iframes have titles, image captions use figure and figcaption, decorative icons are hidden from screen readers, and progress bars, star ratings and counters expose their values
+Improved: Users WordPress doesn't allow to add scripts (Authors and Contributors, and site administrators on multisite) can use the same HTML in the builder as in WordPress posts. Scripts and embeds already saved in a page stay
+Improved: Permission checks for users with builder access: they can edit, publish and delete only the pages and templates WordPress allows them to
+Improved: The template library is downloaded again only when it changes, and stays available when the server can't be reached
+Improved: The Structure panel breadcrumb shows every level of the element being edited, and the back arrow goes up one level
+Improved: Elements in the Structure panel can be dragged by their whole row, not only by their icon
+Improved: Elements can be dragged by their name in the element toolbox above them in the preview
+Improved: The column "Wrap content" and "HTML tag" options use an inline select
+Improved: When the selected element's container can't take new elements, the Add elements panel and its top bar button are disabled and explain why
+Improved: The "Edit with Zion Builder" button is always shown on edit screens, with a separate icon to disable Zion Builder that asks for confirmation
+Improved: The getting-started "Start building" card creates a new page with the editor enabled and opens it in the editor
+Improved: Keyboard focus is visible again on Accordions, Tabs and Image Slider controls, with a consistent focus outline on interactive builder elements
+Improved: Default Alert, Accordions and Tabs colors now meet WCAG 2.2 AA text contrast
+Improved: Background video layer settings use compact spacing
+Improved: The element options panel title no longer opens a breadcrumbs popover on hover
+Improved: The editor's shared components ship in the editor bundle, so builder pages load one less script
+Improved: The editor-only option schemas and level helpers ship in the editor bundle, slimming the shared scripts
+Improved: The user permissions dialog uses plain form controls, and its upgrade message is shown only once, on the Permissions page
+Improved: Border radius, the Separator and the Container margin and padding use the same box model inputs as Size & Spacing
+Improved: Hovering a class or the Local selector in the element options shows its generated CSS instead of the raw style values
+Improved: The Word Wrap option sits beside Transform, and its Wrap and No wrap choices are icons
+Improved: The Text Shadow offset, blur and color inputs fill their column instead of sitting at a fixed width
+Improved: The Flex reverse option fills its row instead of leaving half of it empty
+Improved: The Flexbox container options button no longer shows a dark dot over its icon when values are set
+Improved: The Transform style option sits inline with its title
+Improved: The Progress Bars bar style and tooltip symbol options sit inline with their titles
+Improved: Repeater items leave a gap between their title and their options
+Improved: The preview collects element CSS into one stylesheet instead of one style tag per element
+Improved: The gradient type option has more space above its name
+Improved: The radial gradient position fields show X and Y icons inside the inputs instead of labels above them
+Improved: The gradient preview in the gradient editor is shorter
+Improved: The Font Family list is grouped by source (System fonts, Google fonts, Adobe fonts, Custom fonts), and its pages count only fonts, not group headings
+Improved: Font Family lists System UI, has the full row width, and shows each font in its own face only when it is installed or loaded, so no list item falls back to a serif font
+Improved: Shortcuts no longer clash with browser and macOS shortcuts: Hide element is Ctrl/Cmd+Shift+H, Toggle preview is Ctrl/Cmd+Shift+P, View page is Alt+Ctrl/Cmd+O, and Redo is listed as Ctrl/Cmd+Shift+Z (Ctrl+Y only on Windows and Linux)
+Improved: The text alignment row spans the full width, and the font family sits beside the line-break toggle
+Improved: The Zion Builder menu no longer lists the Options test panel
+Improved: The actions menu sits beside the back button in expanded style and class options, with the same items as the row menu
+Improved: Elements with a single style target open their Styling tab directly, without a row to click first
+Improved: Hidden elements in the page show a dashed frame, and the show button appears on hover; clicking it shows the element again
+Improved: The insert button of a selected element sits below its bottom edge, so it no longer covers short text
+Improved: The page switcher shows the status of drafts and other unpublished pages, and a check mark on the page you are editing
+Improved: The hidden element icon in the Structure panel is the same size as the other row icons
+Improved: Text and other text elements show a short excerpt of their content in the Structure panel, so rows are easy to tell apart
+Improved: The Add elements tabs have an accessible name for screen readers
+Improved: Publishing a page for the first time says "Page published" with a View page button, instead of "Page saved"
+Improved: Saving an element or page to the library closes the dialog and shows a "Saved to library" message with an Open library button
+Improved: The device menu's width and zoom fields have labels and px / % units, and devices with styles show the same changes dot as the options
+Improved: Page settings changes, including Discard changes on a group, are recorded in History and can be undone
+Improved: Font Family accepts a font stack such as "system-ui, sans-serif"
+Improved: Rich text fields and the canvas text editor share one toolbar: bold, italic, underline, strikethrough, superscript, subscript, link, text color and clear formatting
+Improved: The library's close button sits in the header with the other buttons
+Improved: Background layers cannot be reordered while a layer's settings are open
+Improved: The Advanced, typography, background image, video and shadow options are defined in JavaScript. Their PHP schema hooks are deprecated; extend them with the JS filters instead
+Improved: The maintenance mode page uses the shared admin controls
+Improved: The text shadow fields use the standard option controls, with a unit selector for the offsets and blur and an icon inside each input
+Improved: Option titles use the shared label style
+Improved: The Back button in an open style selector shows the name of that selector
+Improved: Editing a class or element type happens inside the open selector, so its header and Back button stay visible
+Improved: The editor header icon buttons are the same height as the Publish button, with larger icons
+Improved: The changes dot next to an option appears only when its value differs from the default
+Improved: Generated element CSS no longer includes the vendor prefixes for browsers the editor does not support
+Improved: The three dots menu buttons show a pointer cursor
+Improved: A new background gradient starts empty, so you add a gradient or pick a saved one
+Improved: Buttons in the editor show a pointer cursor
+Improved: Accordion menus and style selectors open as a full panel view, without overlaying the options below them
+Improved: The element icons are drawn from an icon font, so they take the text color of the surrounding UI
+Improved: All editor and option icons use the Tabler icon set; the legacy built-in icon set is removed
+Improved: The editor uses the shared UI colors in light and dark mode, the same palette as the admin
+Improved: Scrolling lists and panels in the editor use one thin themed scrollbar
+Improved: The element options title shows the element breadcrumbs in the shared UI hover card, and its actions use the shared UI buttons
+Improved: The WordPress widget options show the shared UI loading spinner
+Improved: The templates screen bar uses the shared UI font and styles
+Improved: On and off options use the shared UI switch
+Improved: Select options have a search box, an optional preview before each name, and the shared UI styling
+Improved: The appear animation option is searchable and plays each animation next to its name
+Improved: The text transform option uses the toggle group with case icons
+Improved: The text alignment options (Typography and the Heading, Image, Icon, IconBox and ImageBox elements) use the toggle group with alignment icons
+Improved: General and Library are top-level admin menu items; the Settings group is gone (old /settings links still work)
+Improved: The icon library lists stock icon packs apart from uploaded ones
+Improved: The slider options with units (such as shape divider height) use the number and unit input instead of a separate number field and unit select
+Improved: The background layer and dynamic color rows use the same input frame as the other color options
+Improved: Option titles and the unsaved changes dot use the shared UI text and sizing
+Improved: The confirmation dialogs and the icon library use the shared UI dialog
+Improved: The add new template dialog in the templates screen uses the shared UI dialog, form and select
+Improved: The link attributes popover uses the shared UI popover, inputs and buttons
+Improved: The option descriptions, spacing and border inputs and the change indicator use the shared UI tooltip
+Improved: The top bar's logo and publish menus use clearer icons
+Improved: The structure panel's header buttons, search box and "Remove all" confirmation use the shared UI components
+Improved: The add elements, history and keyboard shortcuts panels and the save to library, create page, responsive devices and post lock dialogs use the shared UI components
+Improved: The logo menu in the top bar animates its logo into three bars on hover, as before
+Improved: The top bar uses the shared UI components, with the same actions and menus
+Improved: Decoration uses the same buttons as the other typography options
+Improved: Flexbox alignment, justify and wrap options show on one row, and flex direction uses icons
+Improved: Flexbox container and child options in the General tab open from a settings button, like in the Styling tab
+Improved: The preview frame loads only its own styles instead of the whole editor stylesheet
+Improved: The inline text editor is rebuilt: bold, italic and underline in a small bar; other text formatting is in the element options
+Improved: Autosaves that change nothing no longer rebuild the global stylesheet
+Improved: The admin page and editor load about 3.3 MB less JavaScript: they no longer bundle their own copies of shared builder code
+Improved: Code options (custom CSS and scripts) use the code editor built into WordPress, which browsers often have cached already, and follow the profile's syntax highlighting setting
+Improved: The editor preview and the getting-started wizard load much less JavaScript: the preview loads only the builder styles, the wizard only the scripts it uses
+Improved: Builder scripts are minified, about half the download size
+Improved: Gradient presets are managed in the editor only; the duplicate Settings > Presets admin page is removed
+Improved: Custom selector now lives in @zionbuilder/ui (same API as the old InputCustomSelector)
+Improved: Shared UI buttons use a pointer cursor
+Improved: Builder UI no longer loads the Roboto Google Font; it uses the system font stack
+Improved: Editor main bar supports Pro action extensions
+Improved: Getting started done step offers Start building and Open dashboard choices
+Improved: Floating options (float and clear) open in a popover from the settings button next to the title instead of expanding in the panel
+Improved: Float and clear options are icon buttons with tooltips, shown inline
+Improved: Object fit, flexbox container options, flexbox child options and position options open in a popover from the settings button next to the title instead of expanding in the panel
+Improved: Align self is an inline icon selector with tooltips, with icons that match the other alignment icons
+Improved: The Borders group is named Borders, since shadows are in the Effects group
+Improved: Titles of the sections that open in a popover use the same style as the other option titles
+Improved: The editor loads less data on start because the style options are built in the browser
+Improved: Box shadow is a list of layers. Add drop or inner shadows with the plus button, reorder them by drag and drop, and duplicate or hide them
+Improved: Transitions are a list of layers, each with its own property, duration, delay and timing function
+Improved: Transforms are a list of layers. Add translate, scale, rotate, skew or perspective with the plus button, reorder them by drag and drop, and duplicate or hide them. Perspective, transform origin and transform style are in the settings button next to the plus button. All transform values use number fields instead of sliders
+Improved: Display, flexbox, position, box shadow, transitions, transform and filters style options are now available in the free version
+Improved: Transitions, Transform and Filters are grouped in an Effects section of the Styling tab
+Improved: Filters are a list of layers. Add a filter with the plus button, reorder them by drag and drop, and duplicate or hide them
+Improved: The background gradient option edits one gradient; add more gradient layers to stack gradients
+Improved: The dynamic data system (global colors and gradients) is now part of the free plugin
+Improved: Removed Custom Icons from the free admin Settings menu
+Improved: The Background color tab uses the normal color option instead of a large color swatch
+Improved: Page CSS and JS files are no longer regenerated on every page load. They are rebuilt when a page, its breakpoints or the plugin version change
+Improved: "Back to WordPress" and "View page" are real links that can open in a new tab
+Improved: Global colors are available in the free version
+Improved: Icons now print as inline SVG, so pages no longer download whole icon fonts
+Improved: Redesigned the icon option with a preview box and quick actions
+Improved: Redesigned the Icon Library with a sidebar listing all icon packs
+Improved: Editor panels, modals and dropdowns now follow the dark theme
+Improved: The full Google Fonts catalog is now available in the builder
+Improved: Redesigned the admin panel
+Improved: Redesigned the Permissions page
+Improved: Template preview moved into the admin panel
+Improved: Custom code and Advanced options are now top-level admin menu items
+Improved: Performance options now use switches and help icons
+Improved: Code option now uses CodeMirror 6
+Improved: Notices appear as shared UI toasts at the bottom right, and close on their own or with the close button
+Improved: The more-actions menus in repeater items, styles and library items use the shared UI dropdown
+Improved: Loading indicators in the editor and admin use the shared UI spinner
+Improved: Saving a page in the editor shows a "Page saved" toast instead of the corner save indicator
+Improved: The PRO and sidebar badges use the shared UI badge
+Improved: Empty image, shape, video and gallery placeholders use the shared UI empty state
+Improved: The text shadow controls use the shared UI inputs
+Improved: The element toolbox no longer has an Insert after button; add elements with the add buttons inside containers, and the canvas add button is no longer restyled by theme button styles
+Fixed: The page settings panel no longer scrolls sideways when the window is short
+Fixed: Images in the Image Box, Testimonial and image fallback markup now always output an alt attribute
+Fixed: When a page can't be saved, the editor says so and no other changes are saved
+Fixed: The site completes the account sign-in even when the callback URL drops the connect parameter
+Fixed: The name of a hovered element was hidden under the padding handle of the selected element around it
+Fixed: The reset dot on spacing inputs is placed on the input corner and no longer shifts the layout
+Fixed: Add element buttons no longer open the Add elements popup for containers that can't take new elements; they are greyed out with an explanation, or hidden
+Fixed: The background video Controls position options show their tooltips
+Fixed: The repeater provider query options appear in the editor when the provider is enabled
+Fixed: The getting-started wizard content scrolls again on short screens instead of clipping the step, so every button stays reachable
+Fixed: Right-clicking structure panel items and canvas elements opens the context menu again in production builds
+Fixed: Regenerating page assets no longer breaks page JavaScript containing comments, strings or regex patterns
+Fixed: Shape dividers on sections and columns render in the editor again instead of logging an unresolved-component warning
+Fixed: Page element type styles ("All X in this page") no longer override the same property set on a single element, load only for element types used on the page, and keep working in the default class selector mode
+Fixed: Element options grouped in a panel (such as a badge color or a submenu width) now style the element on the site, not only in the editor
+Fixed: Picking a color on the default background layer no longer closes its settings and color picker
+Fixed: Opening the Float options no longer selects Float left; arrow keys move through the options without changing the value
+Fixed: The Save to library dialog for a gradient opens above the element options panel
+Fixed: In the editor, the styles of the first repeater item use the same selector as on the site
+Fixed: A font family of monospace, sans-serif or another generic keyword is no longer quoted in the compiled CSS
+Fixed: The save-to-library dialog no longer closes a newer dialog when an earlier save finishes
+Fixed: The hover add-element button stays reachable: the gap between the frame and the button no longer unhighlights the element
+Fixed: The builder light, dark or system theme applies even when browser storage is blocked
+Fixed: History entries name the changed option, e.g. Text shows what style or content changed
+Fixed: Word wrap uses the same toggle buttons as the other typography controls, and element visibility is a select
+Fixed: Duplicating an element selects the copy, and the element toolbox title stays inside the visible preview
+Fixed: The color picker stores hex unless the color has an alpha channel, and clicking a color field opens the picker
+Fixed: A gradient color marker stays under the pointer when a drag starts instead of jumping to the right of it
+Fixed: Dragging a gradient color marker outside the bar no longer removes another color
+Fixed: Font Family accepts a typed font stack such as system-ui, sans-serif: press Enter to use the text you typed
+Fixed: Autosave keeps the last changes made during an interval, and the editor asks before leaving with unsaved changes
+Fixed: A one-line element can be clicked into for inline editing while it is selected
+Fixed: Escape in preview mode leaves preview and keeps the panels open
+Fixed: Cmd+Z and Cmd+Shift+Z undo and redo the editor history while typing in an inline text, instead of the browser text undo
+Fixed: Restoring a revision of a builder page, or opening its revision view, goes back to the builder instead of WordPress' blank revision screen
+Fixed: Ctrl+Shift+D and "Back to WordPress" open WordPress in the same tab, and the Zion Builder menu items stay on one line
+Fixed: The "more actions" menus (for example the Wrapper row in the Styling tab) open again
+Fixed: New Text, Icon Box and Image Box elements no longer say "from heading element" in their sample text
+Fixed: Undoing back to the saved state clears the unsaved changes dot on Publish
+Fixed: Text in the Content field of :before and :after is printed once, and quotes or line breaks in it no longer hide the pseudo element
+Fixed: Editing an element whose styles only have a :before, :after or other state set no longer breaks its spacing handles with an error
+Fixed: On tablet and mobile, the Text Shadow color shows the shadow color set for larger devices, not the font color
+Fixed: Color pickers stay open while you drag the color board, hue or alpha slider
+Fixed: The hue slider moves from anywhere on its bar, not only from the white handle
+Fixed: The text color button in the rich text toolbar shows the color of the text at the cursor or selection
+Fixed: Previewing a library item keeps the Go Back button and the close button visible
+Fixed: Reopening the library starts on the library list, not on the last item preview
+Fixed: The element hover toolbox clears when the pointer moves over the page outside any element or leaves the preview
+Fixed: Hovering inside an option group shows the icon picker's buttons only for the icon you point at
+Fixed: Inline color pickers have a fixed width, so their labels such as Icon Color stay on one line
+Fixed: The Back bar of an open style selector in the element Styling tab no longer shows scrolled options above it
+Fixed: The color picker hue strip moves when the color is black or white
+Fixed: Text fields show their saved value
+Fixed: Custom CSS and custom attributes are not offered while a CSS class or element type is edited in the element options panel
+Fixed: Adding a shape divider no longer marks all of its options as changed
+Fixed: Showing the Discard changes button next to an option no longer shifts the content below it
+Fixed: The Styling tab of the element options has the same spacing below its tabs as the General and Advanced tabs
+Fixed: The discard changes dot no longer shifts the option content below it when it appears
+Fixed: Clicking an option's title no longer triggers its discard, state or device buttons
+Fixed: Opening a style selector in the element Styling tab shows all its options instead of only the Back button
+Fixed: The Anchor point element shows an anchor icon in the editor instead of an empty space
+Fixed: The border radius corner icons point at the corner each field sets
+Fixed: Name fields in the Structure panel and the style selectors no longer show a lighter band in dark mode
+Fixed: The line next to the line numbers in the Custom code editors is light again instead of black
+Fixed: Dialogs in the editor and admin are no longer capped at a narrow width
+Fixed: Each corner field of the border radius option is full width again
+Fixed: Option lists with several rows of choices are no longer cut off
+Fixed: The add element buttons show a white plus icon
+Fixed: The toggle group options (such as text decoration) have rounded outer corners
+Fixed: The editor loads on installs where the builder settings were never saved
+Fixed: The template type list in the add new template dialog opens above the dialog and can be used
+Fixed: The dark theme no longer restyles the WordPress posts, pages and other admin screens
+Fixed: Items in the top bar's page switcher highlight when hovered
+Fixed: Pressing Escape in a panel's search box closes the search, not the whole panel
+Fixed: The "Delete pseudo selector" tooltip can be translated
+Fixed: The selected icon is highlighted when editing a responsive device
+Fixed: The "Toggle Link" keyboard shortcut description can be translated
+Fixed: Items in the top bar's logo and publish menus fill the width of the menu
+Fixed: The page switcher in the top bar lists pages again
+Fixed: Single-row option buttons, such as Word Wrap, sit inside their box instead of touching its edges
+Fixed: Tooltips of icon options show above the popover they open in
+Fixed: Single-row option choices fill their space, line up with the inputs beside them, and Align self and Position fit on one row
+Fixed: Button-style options with several rows (such as Display) no longer overlap the option below
+Fixed: Choosing a tab option, such as Direction ltr/rtl, no longer clears it on click
+Fixed: The add element button in empty containers is centered and styled in the preview
+Fixed: The padding handles in the editor match the padding drawn in the preview at any zoom
+Fixed: The element highlight stays while you hover its add button or name
+Fixed: Screenshot proxy only fetches public addresses and only passes through stylesheets and images
+Fixed: Visitors no longer see a blank or half-written global stylesheet while it is being saved
+Fixed: Template import no longer allows image paths that escape the uploads folder
+Fixed: Template rename and duplicate now require builder access, same as delete and export
+Fixed: Server-rendered element previews in the editor now load with the edited page as the current post
+Fixed: The Image Slider front-end script could be built empty, so sliders didn't start
+Fixed: WordPress media library could not be used from the getting started branding step
+Fixed: Custom selector buttons in the element options panel (like text alignment) have the correct height and spacing
+Fixed: Checkbox options with an icon are the same height as the other options in the list
+Fixed: The drag handle of background layers shows as a grip icon
+Fixed: Shape divider picker colors in dark mode
+Fixed: Searching in the Add elements panel did not filter the elements
+Fixed: Unmuting a Vimeo background video did not work
+Fixed: Closed modals were never removed and the wrong modal could be returned
+Fixed: Links with href="#" caused an error with smooth scroll enabled
+Fixed: Removing a hook callback also removed the callbacks added after it
+Fixed: Saving user preferences only kept the latest changed values
+Fixed: Pasting styles on a missing CSS class caused an error
+Fixed: Deleting a library item from a remote source caused an error
+Fixed: The Custom code element preview did not render in the editor
+Fixed: Element default values passed by add-ons were ignored
+Fixed: Compatibility with PHP 8.2 dynamic properties on cloned elements
+Fixed: Color picker hex field and eyedropper hover were white in dark mode
+Fixed: Editor tooltips showed a white background in dark mode
+Fixed: "Save draft" from the publish menu saved the page twice
+Fixed: Templates not showing in the admin area
+Fixed: The free plugin no longer loads when Pro is active
+Fixed: Rapid edits across panels no longer lose their undo history, and undo acts on the latest text edit
+Fixed: Saving marks the submitted revision saved, so edits made while saving stay dirty
+Fixed: Autosaves wait for the in-flight save, so the stored autosave always holds the newest edits
+Fixed: Redoing a duplicated element no longer switches away from the History panel
+Fixed: Pasting copied styles merges them into the target and records history instead of mutating shared styles
+Fixed: Element type styles (All element type selectors) save to the database instead of being dropped when no styles existed yet
+Fixed: Closing the last open editor panel returns the preview to full width instead of leaving it narrowed
+Removed: The zionbuilder/schema/maintenance_mode hook. Maintenance mode options can no longer be extended from PHP
+Removed: Builder branding is no longer customizable through Pro white label settings
+
 = 3.6.17 =
 Fixed: https://www.cve.org/CVERecord?id=CVE-2024-54213
 

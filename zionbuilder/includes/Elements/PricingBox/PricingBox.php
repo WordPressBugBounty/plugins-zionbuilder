@@ -73,6 +73,7 @@ class PricingBox extends Element {
 			'plan_title',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'title'       => esc_html__( 'Plan title', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Basic', 'zionbuilder' ),
 				'default'     => esc_html__( 'Basic', 'zionbuilder' ),
@@ -83,6 +84,7 @@ class PricingBox extends Element {
 			'plan_description',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'title'       => esc_html__( 'Plan description', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Pricing box description', 'zionbuilder' ),
 				'default'     => esc_html__( 'Price box description', 'zionbuilder' ),
@@ -159,6 +161,7 @@ class PricingBox extends Element {
 			'button_text',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'title'       => esc_html__( 'Button text', 'zionbuilder' ),
 				'description' => esc_html__( 'Set the desired text for the button.', 'zionbuilder' ),
 				'placeholder' => esc_html__( 'Button text', 'zionbuilder' ),
@@ -365,11 +368,13 @@ class PricingBox extends Element {
 				if ( ! empty( $button_text ) ) {
 					$combined_button_attr = $this->render_attributes->get_combined_attributes( 'button_styles', [ 'class' => 'zb-el-pricingBox-action zb-el-button' ] );
 
-					$html_tag = 'div';
+					$html_tag = 'button';
 
 					if ( ! empty( $button_link['link'] ) ) {
 						$this->attach_link_attributes( 'link', $button_link );
 						$html_tag = 'a';
+					} else {
+						$this->render_attributes->add( 'link', 'type', 'button', true );
 					}
 
 					$this->render_tag(

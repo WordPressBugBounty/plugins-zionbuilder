@@ -154,6 +154,36 @@ class ImageSlider extends Element {
 		);
 
 		$options->add_option(
+			'prev_arrow_icon',
+			[
+				'type'        => 'icon_library',
+				'title'       => esc_html__( 'Previous arrow icon', 'zionbuilder' ),
+				'description' => esc_html__( 'Choose a custom icon for the previous arrow. Leave empty to use the default arrow.', 'zionbuilder' ),
+				'dependency'  => [
+					[
+						'option' => 'arrows',
+						'value'  => [ true ],
+					],
+				],
+			]
+		);
+
+		$options->add_option(
+			'next_arrow_icon',
+			[
+				'type'        => 'icon_library',
+				'title'       => esc_html__( 'Next arrow icon', 'zionbuilder' ),
+				'description' => esc_html__( 'Choose a custom icon for the next arrow. Leave empty to use the default arrow.', 'zionbuilder' ),
+				'dependency'  => [
+					[
+						'option' => 'arrows',
+						'value'  => [ true ],
+					],
+				],
+			]
+		);
+
+		$options->add_option(
 			'dots',
 			[
 				'type'    => 'checkbox_switch',
@@ -315,17 +345,22 @@ class ImageSlider extends Element {
 		<div class="swiper-wrapper">
 			<?php
 			foreach ( $images as $image ) {
+				$alt_text = WPMedia::resolve_image_alt(
+					$image,
+					isset( $image['alt_text'] ) ? $image['alt_text'] : '',
+					! empty( $image['decorative_image'] )
+				);
+
+				$image_attributes = [
+					'loading' => '',
+					'srcset'  => '',
+					'sizes'   => '',
+					'alt'     => $alt_text,
+				];
+
 				echo '<div class="swiper-slide">';
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo WPMedia::get_imge(
-					$image,
-					[
-
-						'loading' => '',
-						'srcset'  => '',
-						'sizes'   => '',
-					]
-				);
+				echo WPMedia::get_imge( $image, $image_attributes );
 				echo '</div>';
 				// printf( '<img src="%s" class="swiper-slide"/>', esc_attr( $image['image'] ) );
 			}
@@ -340,9 +375,34 @@ class ImageSlider extends Element {
 
 		<!-- Arrows -->
 		<?php if ( $arrows ) : ?>
-			<div class="swiper-button-prev"></div>
-			<div class="swiper-button-next"></div>
+			<?php $this->render_arrow_button( 'slider_nav_prev', 'swiper-button-prev', $options->get_value( 'prev_arrow_icon' ) ); ?>
+			<?php $this->render_arrow_button( 'slider_nav_next', 'swiper-button-next', $options->get_value( 'next_arrow_icon' ) ); ?>
 		<?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * Renders a slider arrow button
+	 *
+	 * Prints the default swiper arrow when no custom icon is set so the
+	 * markup stays unchanged unless the user picks an icon.
+	 *
+	 * @param string               $tag_id       The render attributes tag id.
+	 * @param string               $button_class The swiper navigation class (swiper-button-prev|swiper-button-next).
+	 * @param array<string, mixed> $icon         The icon_library option value.
+	 *
+	 * @return void
+	 */
+	private function render_arrow_button( $tag_id, $button_class, $icon ) {
+		$icon_html = '';
+
+		if ( ! empty( $icon ) ) {
+			$icon_tag_id   = $tag_id . '_icon';
+			$button_class .= ' zb-slider-arrow--custom';
+			$this->attach_icon_attributes( $icon_tag_id, $icon );
+			$icon_html = $this->get_render_tag( 'span', $icon_tag_id, '', [ 'class' => 'zb-slider-arrow__icon' ] );
+		}
+
+		$this->render_tag( 'div', $tag_id, $icon_html, [ 'class' => $button_class ] );
 	}
 }

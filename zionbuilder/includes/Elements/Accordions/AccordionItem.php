@@ -66,6 +66,7 @@ class AccordionItem extends Element {
 			'title',
 			[
 				'type'    => 'text',
+				'ai_copy' => true,
 				'title'   => esc_html__( 'Title', 'zionbuilder' ),
 				'default' => esc_html__( 'Accordion title', 'zionbuilder' ),
 			]

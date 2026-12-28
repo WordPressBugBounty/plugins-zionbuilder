@@ -3,7 +3,9 @@
 namespace ZionBuilder\Api\RestControllers;
 
 use ZionBuilder\Api\RestApiController;
+use ZionBuilder\Permissions;
 use ZionBuilder\Plugin;
+use ZionBuilder\ElementTypeStyles;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -58,6 +60,25 @@ class Pages extends RestApiController {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->base . '/(?P<id>[\d]+)/editor-data',
+			[
+				'args'   => [
+					'id' => [
+						'description' => __( 'Unique identifier for the object.', 'zionbuilder' ),
+						'type'        => 'integer',
+					],
+				],
+				[
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => [ $this, 'get_editor_data' ],
+					'permission_callback' => [ $this, 'get_editor_data_permissions_check' ],
+				],
+				'schema' => [ $this, 'get_public_item_schema' ],
+			]
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->base . '/(?P<id>[\d]+)/get_rendered_content',
 			[
 				'args'   => [
@@ -86,7 +107,7 @@ class Pages extends RestApiController {
 	 * @return true|\WP_Error true if the request has read access, WP_Error object otherwise
 	 */
 	public function lock_item_permissions_check( $request ) {
-		if ( ! $this->userCan( $request ) ) {
+		if ( ! $this->userCan( $request ) || ! current_user_can( 'edit_post', absint( $request->get_param( 'id' ) ) ) ) {
 			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
 		}
 
@@ -117,6 +138,70 @@ class Pages extends RestApiController {
 				'message' => __( 'Post locked.', 'zionbuilder' ),
 			]
 		);
+	}
+
+	/**
+	 * Checks if a given request has access to load editor data for a post.
+	 *
+	 * @param \WP_REST_Request $request full details about the request
+	 *
+	 * @return true|\WP_Error
+	 */
+	public function get_editor_data_permissions_check( $request ) {
+		if ( ! $this->userCan( $request ) ) {
+			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
+		}
+
+		$post_id = absint( $request->get_param( 'id' ) );
+
+		if ( ! Permissions::can_edit_post( $post_id ) ) {
+			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to edit this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Returns the editor data required to switch pages without reloading the iframe.
+	 *
+	 * @param \WP_REST_Request $request
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public function get_editor_data( $request ) {
+		$post_id = absint( $request->get_param( 'id' ) );
+
+		$post_instance = Plugin::$instance->post_manager->get_post_instance( $post_id );
+
+		if ( ! $post_instance ) {
+			return new \WP_Error(
+				'rest_invalid_post',
+				__( 'Post not found.', 'zionbuilder' ),
+				[ 'status' => 404 ]
+			);
+		}
+
+		$autosave_instance = Plugin::$instance->post_manager->get_post_or_autosave_instance( $post_id );
+
+		$response = [
+			'page_id'                  => $post_id,
+			'page_data'                => get_post( $post_id ),
+			'page_settings'            => [
+				'schema' => $post_instance->get_page_settings_schema(),
+				'values' => $autosave_instance->get_page_settings_values(),
+			],
+			'page_content'             => [
+				(string) $post_id => $autosave_instance->get_template_data(),
+			],
+			'element_type_styles_page' => ElementTypeStyles::get_page_styles( $post_id ),
+			'urls'                     => [
+				'preview_url'       => $post_instance->get_preview_url(),
+				'preview_frame_url' => $post_instance->get_preview_frame_url(),
+				'edit_page'         => get_edit_post_link( $post_id, '' ),
+			],
+		];
+
+		return rest_ensure_response( $response );
 	}
 
 	/**

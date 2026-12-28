@@ -4,17 +4,17 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
+class ComposerStaticInit771232658751d2cb8b0b3beba15bdaf1
 {
     public static $prefixLengthsPsr4 = array (
-        'Z' => 
+        'Z' =>
         array (
             'ZionBuilder\\' => 12,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'ZionBuilder\\' => 
+        'ZionBuilder\\' =>
         array (
             0 => __DIR__ . '/../..' . '/includes',
         ),
@@ -22,6 +22,11 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'ZionBuilder\\Account\\Account' => __DIR__ . '/../..' . '/includes/Account/Account.php',
+        'ZionBuilder\\Account\\Connect' => __DIR__ . '/../..' . '/includes/Account/Connect.php',
+        'ZionBuilder\\Account\\Heartbeat' => __DIR__ . '/../..' . '/includes/Account/Heartbeat.php',
+        'ZionBuilder\\Account\\License' => __DIR__ . '/../..' . '/includes/Account/License.php',
+        'ZionBuilder\\Account\\RestController' => __DIR__ . '/../..' . '/includes/Account/RestController.php',
         'ZionBuilder\\AdminBar' => __DIR__ . '/../..' . '/includes/AdminBar.php',
         'ZionBuilder\\Admin\\Admin' => __DIR__ . '/../..' . '/includes/Admin/Admin.php',
         'ZionBuilder\\Api\\RestApi' => __DIR__ . '/../..' . '/includes/Api/RestApi.php',
@@ -32,15 +37,14 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
         'ZionBuilder\\Api\\RestControllers\\DataSets' => __DIR__ . '/../..' . '/includes/Api/RestControllers/DataSets.php',
         'ZionBuilder\\Api\\RestControllers\\DownloadArchive' => __DIR__ . '/../..' . '/includes/Api/RestControllers/DownloadArchive.php',
         'ZionBuilder\\Api\\RestControllers\\Elements' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Elements.php',
-        'ZionBuilder\\Api\\RestControllers\\FileUpload' => __DIR__ . '/../..' . '/includes/Api/RestControllers/FileUpload.php',
         'ZionBuilder\\Api\\RestControllers\\GoogleFonts' => __DIR__ . '/../..' . '/includes/Api/RestControllers/GoogleFonts.php',
         'ZionBuilder\\Api\\RestControllers\\Library' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Library.php',
         'ZionBuilder\\Api\\RestControllers\\Media' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Media.php',
+        'ZionBuilder\\Api\\RestControllers\\MyIcons' => __DIR__ . '/../..' . '/includes/Api/RestControllers/MyIcons.php',
         'ZionBuilder\\Api\\RestControllers\\Options' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Options.php',
         'ZionBuilder\\Api\\RestControllers\\Pages' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Pages.php',
         'ZionBuilder\\Api\\RestControllers\\ReplaceUrl' => __DIR__ . '/../..' . '/includes/Api/RestControllers/ReplaceUrl.php',
         'ZionBuilder\\Api\\RestControllers\\SavePage' => __DIR__ . '/../..' . '/includes/Api/RestControllers/SavePage.php',
-        'ZionBuilder\\Api\\RestControllers\\SystemInfo' => __DIR__ . '/../..' . '/includes/Api/RestControllers/SystemInfo.php',
         'ZionBuilder\\Api\\RestControllers\\Templates' => __DIR__ . '/../..' . '/includes/Api/RestControllers/Templates.php',
         'ZionBuilder\\Api\\RestControllers\\UserController' => __DIR__ . '/../..' . '/includes/Api/RestControllers/UserController.php',
         'ZionBuilder\\Assets' => __DIR__ . '/../..' . '/includes/Assets.php',
@@ -49,14 +53,25 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
         'ZionBuilder\\CommonJS' => __DIR__ . '/../..' . '/includes/CommonJS.php',
         'ZionBuilder\\CustomCSS' => __DIR__ . '/../..' . '/includes/CustomCSS.php',
         'ZionBuilder\\CustomCode' => __DIR__ . '/../..' . '/includes/CustomCode.php',
+        'ZionBuilder\\DynamicContent\\BaseField' => __DIR__ . '/../..' . '/includes/DynamicContent/BaseField.php',
+        'ZionBuilder\\DynamicContent\\Fields\\GlobalColor' => __DIR__ . '/../..' . '/includes/DynamicContent/Fields/GlobalColor.php',
+        'ZionBuilder\\DynamicContent\\Fields\\GlobalGradient' => __DIR__ . '/../..' . '/includes/DynamicContent/Fields/GlobalGradient.php',
+        'ZionBuilder\\DynamicContent\\Manager' => __DIR__ . '/../..' . '/includes/DynamicContent/Manager.php',
         'ZionBuilder\\Editor\\Editor' => __DIR__ . '/../..' . '/includes/Editor/Editor.php',
         'ZionBuilder\\Editor\\Preview' => __DIR__ . '/../..' . '/includes/Editor/Preview.php',
+        'ZionBuilder\\ElementTypeStyles' => __DIR__ . '/../..' . '/includes/ElementTypeStyles.php',
         'ZionBuilder\\Elements\\Accordions\\AccordionItem' => __DIR__ . '/../..' . '/includes/Elements/Accordions/AccordionItem.php',
         'ZionBuilder\\Elements\\Accordions\\Accordions' => __DIR__ . '/../..' . '/includes/Elements/Accordions/Accordions.php',
         'ZionBuilder\\Elements\\Alert\\Alert' => __DIR__ . '/../..' . '/includes/Elements/Alert/Alert.php',
         'ZionBuilder\\Elements\\AnchorPoint\\AnchorPoint' => __DIR__ . '/../..' . '/includes/Elements/AnchorPoint/AnchorPoint.php',
         'ZionBuilder\\Elements\\Button\\Button' => __DIR__ . '/../..' . '/includes/Elements/Button/Button.php',
         'ZionBuilder\\Elements\\Column\\Column' => __DIR__ . '/../..' . '/includes/Elements/Column/Column.php',
+        'ZionBuilder\\Elements\\Concerns\\CompilesLayers' => __DIR__ . '/../..' . '/includes/Elements/Concerns/CompilesLayers.php',
+        'ZionBuilder\\Elements\\Concerns\\CompilesValues' => __DIR__ . '/../..' . '/includes/Elements/Concerns/CompilesValues.php',
+        'ZionBuilder\\Elements\\Concerns\\EditorConfig' => __DIR__ . '/../..' . '/includes/Elements/Concerns/EditorConfig.php',
+        'ZionBuilder\\Elements\\Concerns\\EnqueuesAssets' => __DIR__ . '/../..' . '/includes/Elements/Concerns/EnqueuesAssets.php',
+        'ZionBuilder\\Elements\\Concerns\\RendersElement' => __DIR__ . '/../..' . '/includes/Elements/Concerns/RendersElement.php',
+        'ZionBuilder\\Elements\\Concerns\\RendersTags' => __DIR__ . '/../..' . '/includes/Elements/Concerns/RendersTags.php',
         'ZionBuilder\\Elements\\Container\\Container' => __DIR__ . '/../..' . '/includes/Elements/Container/Container.php',
         'ZionBuilder\\Elements\\Counter\\Counter' => __DIR__ . '/../..' . '/includes/Elements/Counter/Counter.php',
         'ZionBuilder\\Elements\\CustomCode\\CustomCode' => __DIR__ . '/../..' . '/includes/Elements/CustomCode/CustomCode.php',
@@ -109,6 +124,7 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
         'ZionBuilder\\Integrations\\WPSearch' => __DIR__ . '/../..' . '/includes/Integrations/WPSearch.php',
         'ZionBuilder\\Integrations\\Yoast' => __DIR__ . '/../..' . '/includes/Integrations/Yoast.php',
         'ZionBuilder\\Library\\Library' => __DIR__ . '/../..' . '/includes/Library/Library.php',
+        'ZionBuilder\\Library\\LibraryDependencies' => __DIR__ . '/../..' . '/includes/Library/LibraryDependencies.php',
         'ZionBuilder\\Library\\Sources\\BaseSource' => __DIR__ . '/../..' . '/includes/Library/Sources/BaseSource.php',
         'ZionBuilder\\Library\\Sources\\LocalSource' => __DIR__ . '/../..' . '/includes/Library/Sources/LocalSource.php',
         'ZionBuilder\\Library\\Sources\\ZionSource' => __DIR__ . '/../..' . '/includes/Library/Sources/ZionSource.php',
@@ -123,7 +139,6 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
         'ZionBuilder\\Options\\Schemas\\Advanced' => __DIR__ . '/../..' . '/includes/Options/Schemas/Advanced.php',
         'ZionBuilder\\Options\\Schemas\\BackgroundImage' => __DIR__ . '/../..' . '/includes/Options/Schemas/BackgroundImage.php',
         'ZionBuilder\\Options\\Schemas\\PageOptions' => __DIR__ . '/../..' . '/includes/Options/Schemas/PageOptions.php',
-        'ZionBuilder\\Options\\Schemas\\Performance' => __DIR__ . '/../..' . '/includes/Options/Schemas/Performance.php',
         'ZionBuilder\\Options\\Schemas\\Shadow' => __DIR__ . '/../..' . '/includes/Options/Schemas/Shadow.php',
         'ZionBuilder\\Options\\Schemas\\StyleOptions' => __DIR__ . '/../..' . '/includes/Options/Schemas/StyleOptions.php',
         'ZionBuilder\\Options\\Schemas\\Typography' => __DIR__ . '/../..' . '/includes/Options/Schemas/Typography.php',
@@ -139,27 +154,32 @@ class ComposerStaticInit58a1a86e78331156f3439a1510e3dedc
         'ZionBuilder\\RenderAttributes' => __DIR__ . '/../..' . '/includes/RenderAttributes.php',
         'ZionBuilder\\Renderer' => __DIR__ . '/../..' . '/includes/Renderer.php',
         'ZionBuilder\\Responsive' => __DIR__ . '/../..' . '/includes/Responsive.php',
+        'ZionBuilder\\SavedContent' => __DIR__ . '/../..' . '/includes/SavedContent.php',
         'ZionBuilder\\Screenshot' => __DIR__ . '/../..' . '/includes/Screenshot.php',
         'ZionBuilder\\Scripts' => __DIR__ . '/../..' . '/includes/Scripts.php',
+        'ZionBuilder\\SelectorMode' => __DIR__ . '/../..' . '/includes/SelectorMode.php',
         'ZionBuilder\\Settings' => __DIR__ . '/../..' . '/includes/Settings.php',
         'ZionBuilder\\Shortcodes' => __DIR__ . '/../..' . '/includes/Shortcodes.php',
+        'ZionBuilder\\SiteSetup\\RestController' => __DIR__ . '/../..' . '/includes/SiteSetup/RestController.php',
+        'ZionBuilder\\SiteSetup\\SiteColors' => __DIR__ . '/../..' . '/includes/SiteSetup/SiteColors.php',
+        'ZionBuilder\\SiteSetup\\SiteMode' => __DIR__ . '/../..' . '/includes/SiteSetup/SiteMode.php',
+        'ZionBuilder\\SiteSetup\\SiteSetup' => __DIR__ . '/../..' . '/includes/SiteSetup/SiteSetup.php',
         'ZionBuilder\\Templates' => __DIR__ . '/../..' . '/includes/Templates.php',
         'ZionBuilder\\ThemeStyles' => __DIR__ . '/../..' . '/includes/ThemeStyles.php',
-        'ZionBuilder\\Uninstall' => __DIR__ . '/../..' . '/includes/Uninstall.php',
         'ZionBuilder\\Upgrade\\Upgrader' => __DIR__ . '/../..' . '/includes/Upgrade/Upgrader.php',
         'ZionBuilder\\Upgrade\\Upgrades' => __DIR__ . '/../..' . '/includes/Upgrade/Upgrades.php',
         'ZionBuilder\\User' => __DIR__ . '/../..' . '/includes/User.php',
         'ZionBuilder\\Utils' => __DIR__ . '/../..' . '/includes/Utils.php',
+        'ZionBuilder\\Variables' => __DIR__ . '/../..' . '/includes/Variables.php',
         'ZionBuilder\\WPMedia' => __DIR__ . '/../..' . '/includes/WPMedia.php',
-        'ZionBuilder\\Whitelabel' => __DIR__ . '/../..' . '/includes/Whitelabel.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit58a1a86e78331156f3439a1510e3dedc::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit58a1a86e78331156f3439a1510e3dedc::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit58a1a86e78331156f3439a1510e3dedc::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit771232658751d2cb8b0b3beba15bdaf1::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit771232658751d2cb8b0b3beba15bdaf1::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit771232658751d2cb8b0b3beba15bdaf1::$classMap;
 
         }, null, ClassLoader::class);
     }

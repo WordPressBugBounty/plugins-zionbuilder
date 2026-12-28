@@ -2,7 +2,6 @@
 
 namespace ZionBuilder;
 
-use ZionBuilder\Whitelabel;
 use ZionBuilder\Plugin;
 use ZionBuilder\Assets;
 
@@ -45,9 +44,9 @@ class Shortcodes {
 
 		if ( ! $post_instance->is_built_with_zion() ) {
 			return sprintf(
-				/* translators: %s is the whitelabel plugin name */
+				/* translators: %s is the plugin name */
 				__( 'Template was not built with %s', 'zionbuilder' ),
-				Whitelabel::get_title()
+				Plugin::PLUGIN_NAME
 			);
 		}
 

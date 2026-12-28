@@ -17,11 +17,26 @@ class BaseSource {
 	public $id = '';
 
 	/**
+	 * What the last insert_item() did with the item's classes and variables
+	 * (LibraryDependencies::REPORT_KEY and SITE_KEY), for sources that import packages
+	 *
+	 * @var array<string, mixed>
+	 */
+	protected $insert_dependencies = [];
+
+	/**
 	 * Flag if the source used browser cache or not
 	 *
 	 * @var boolean
 	 */
 	public $use_cache = false;
+
+	/**
+	 * Changes when the list changes, so the browser drops its cached copy
+	 *
+	 * @var string
+	 */
+	public $last_changed = '';
 
 	/**
 	 * Local source name
@@ -101,9 +116,12 @@ class BaseSource {
 	/**
 	 * Returns a list of template items and their categories
 	 *
-	 * @return array
+	 * @param array $args Request arguments (e.g. refresh).
+	 *
+	 * @return array|\WP_Error
 	 */
-	public function get_items_and_categories() {
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Accepted for sources that support request arguments
+	public function get_items_and_categories( $args = [] ) {
 		return [
 			'items'      => $this->get_items(),
 			'categories' => $this->get_categories(),
@@ -127,6 +145,7 @@ class BaseSource {
 	 *
 	 * @return array
 	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Implemented by child sources
 	public function get_item( $item_id ) {
 		return [];
 	}
@@ -145,8 +164,9 @@ class BaseSource {
 	 *
 	 * @param array $item_data
 	 *
-	 * @return WP_Error | array The inserted template data or WP_Error in case of failure
+	 * @return \WP_Error|\ZionBuilder\Post\BasePostType The inserted template or WP_Error in case of failure
 	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Implemented by child sources
 	public function create_item( $item_data ) {
 		return new \WP_Error( 'invalid_action', 'Cannot create template' );
 	}
@@ -167,8 +187,18 @@ class BaseSource {
 	 *
 	 * @return WP_Error | array The inserted template data or WP_Error in case of failure
 	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Implemented by child sources
 	public function insert_item( $item_id ) {
 		return new \WP_Error( 'invalid_action', 'Cannot insert template' );
+	}
+
+	/**
+	 * The classes and variables report of the last insert_item() call
+	 *
+	 * @return array<string, mixed> Empty, or LibraryDependencies::REPORT_KEY and SITE_KEY.
+	 */
+	public function get_insert_dependencies() {
+		return $this->insert_dependencies;
 	}
 
 	/**
@@ -197,6 +227,7 @@ class BaseSource {
 	 *
 	 * @return WP_Error
 	 */
+	// phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Implemented by child sources
 	public function export_item( $item_id ) {
 		return new \WP_Error( 'invalid_action', 'Cannot export template' );
 	}

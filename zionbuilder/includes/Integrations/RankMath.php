@@ -3,7 +3,6 @@
 namespace ZionBuilder\Integrations;
 
 use ZionBuilder\Plugin;
-use ZionBuilder\CommonJS;
 use ZionBuilder\Nonces;
 
 // Prevent direct access

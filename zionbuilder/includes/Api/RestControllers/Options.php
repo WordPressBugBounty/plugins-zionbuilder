@@ -4,6 +4,7 @@ namespace ZionBuilder\Api\RestControllers;
 
 use ZionBuilder\Api\RestApiController;
 use ZionBuilder\Settings;
+use ZionBuilder\Variables;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -58,24 +59,18 @@ class Options extends RestApiController {
 	}
 
 	/**
-	 * Checks if a given request has access to read a data set.
-	 *
-	 * @since 1.0.0
+	 * The settings include roles, site code and passwords, so only administrators can read them
 	 *
 	 * @param \WP_REST_Request $request full details about the request
 	 *
-	 * @return \WP_Error|bool true if the request has read access for the item, WP_Error object otherwise
+	 * @return \WP_Error|true
 	 */
 	public function get_item_permissions_check( $request ) {
-		if ( ! $this->userCan( $request ) ) {
-			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
-		}
-
-		return true;
+		return $this->update_item_permissions_check( $request );
 	}
 
 	/**
-	 * Checks if a given request has access to read a data set.
+	 * Checks if a given request has access to change the settings.
 	 *
 	 * @since 1.0.0
 	 *
@@ -83,8 +78,8 @@ class Options extends RestApiController {
 	 *
 	 * @return \WP_Error|bool true if the request has read access for the item, WP_Error object otherwise
 	 */
-	public function update_item_permissions_check( $request ) {
-		if ( ! $this->userCan( $request ) ) {
+	public function update_item_permissions_check( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- Permission callback signature
+		if ( ! current_user_can( 'manage_options' ) ) {
 			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to edit this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
 		}
 
@@ -97,7 +92,16 @@ class Options extends RestApiController {
 	 * @return mixed|\WP_Error|\WP_REST_Response
 	 */
 	public function get_item( $request ) {
-		return rest_ensure_response( Settings::get_all_values() );
+		$values = Settings::get_all_values();
+
+		// The options were never saved (the install defaults did not run), so write them now
+		if ( null === $values ) {
+			Settings::restore_defaults();
+			Settings::clear_cache();
+			$values = Settings::get_all_values();
+		}
+
+		return rest_ensure_response( $values );
 	}
 
 	/**
@@ -106,8 +110,13 @@ class Options extends RestApiController {
 	 * @return mixed|\WP_Error|\WP_REST_Response
 	 */
 	public function update_item( $request ) {
+		$params = $request->get_params();
+
+		// Variables are managed in the builder and saved with the page, so drop them here
+		unset( $params['variables'] );
+
 		// Update the settings
-		Settings::save_settings( $request->get_params() );
+		Settings::save_settings( $params );
 		return rest_ensure_response( $this->get_item( Settings::get_all_values() ) );
 	}
 }

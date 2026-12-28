@@ -6,9 +6,7 @@ use ZionBuilder\Utils;
 use ZionBuilder\Plugin;
 use ZionBuilder\Permissions;
 use ZionBuilder\Settings;
-use ZionBuilder\Whitelabel;
 use ZionBuilder\WPMedia;
-use ZionBuilder\Options\Schemas\Performance;
 use ZionBuilder\Scripts;
 
 
@@ -28,6 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package ZionBuilder\Admin
  */
 class Admin {
+
 	/**
 	 * Admin constructor.
 	 */
@@ -112,7 +111,7 @@ class Admin {
 		$post_instance = Plugin::$instance->post_manager->get_post_instance( $post->ID );
 
 		if ( $post_instance && $post_instance->is_built_with_zion() ) {
-			$post_states['zionbuilder'] = Whitelabel::get_title();
+			$post_states['zionbuilder'] = Plugin::PLUGIN_NAME;
 		}
 
 		return $post_states;
@@ -133,7 +132,7 @@ class Admin {
 					padding: 8px;
 					box-sizing: border-box;
 				}',
-				Whitelabel::get_id()
+				Plugin::PLUGIN_SLUG
 			)
 		);
 
@@ -174,7 +173,11 @@ class Admin {
 						'post_id'           => $post->ID,
 						'is_editor_enabled' => $post_instance && $post_instance->is_built_with_zion(),
 						'l10n'              => [
-							'wp_heartbeat_disabled' => esc_html__( 'WordPress Heartbeat is disabled. Zion builder requires it in order to function properly', 'zionbuilder' ),
+							'wp_heartbeat_disabled'   => esc_html__( 'WordPress Heartbeat is disabled. Zion builder requires it in order to function properly', 'zionbuilder' ),
+							'disable_confirm_title'   => esc_html__( 'Disable Zion Builder?', 'zionbuilder' ),
+							'disable_confirm_message' => esc_html__( 'Are you sure you want to disable Zion Builder on this page? The page will use the default WordPress editor instead.', 'zionbuilder' ),
+							'disable_confirm_cancel'  => esc_html__( 'Cancel', 'zionbuilder' ),
+							'disable_confirm_confirm' => esc_html__( 'Disable Zion Builder', 'zionbuilder' ),
 						],
 					],
 				]
@@ -182,21 +185,24 @@ class Admin {
 		}
 
 		// Admin settings page
-		$admin_hook = sprintf( 'toplevel_page_%s', Whitelabel::get_id() );
+		$admin_hook = sprintf( 'toplevel_page_%s', Plugin::PLUGIN_SLUG );
 		if ( $admin_hook === $hook ) {
 			do_action( 'zionbuilder/admin/before_admin_scripts' );
 
-			// Enqueue common js and css
-			Scripts::enqueue_common();
+			// The shared packages this page uses. The getting-started wizard uses wp.media, and the custom code
+			// editor (a copy of the shared InputCode) uses CodeMirror.
+			wp_enqueue_media();
+			wp_print_styles( 'media-views' );
+			Scripts::enqueue_code_editor();
+			Scripts::enqueue_common_packages( [ 'hooks', 'utils', 'api', 'store' ] );
 
 			// Load admin page styles
 			Plugin::instance()->scripts->enqueue_style(
 				'znpb-admin-settings-page-styles',
 				'admin-page',
 				[
-					'wp-codemirror',
 					'media-views',
-					'zb-common',
+					'zb-common-base',
 				],
 				Plugin::instance()->get_version()
 			);
@@ -206,8 +212,14 @@ class Admin {
 				'zb-admin',
 				'admin-page',
 				[
-					'zb-common',
+					'zb-common-hooks',
+					'zb-common-utils',
+					'zb-common-api',
+					'zb-common-store',
 					'zb-vue-router',
+					Scripts::UI_HANDLE,
+					// The getting-started wizard (admin overlay) calls the REST API with wp.apiFetch
+					'wp-api-fetch',
 				],
 				Plugin::$instance->get_version(),
 				true
@@ -221,15 +233,8 @@ class Admin {
 				apply_filters(
 					'zionbuilder/admin/initial_data',
 					[
-						'is_pro_active'    => Utils::is_pro_active(),
 						'template_types'   => Plugin::$instance->templates->get_template_types(),
 						'template_sources' => Plugin::$instance->library->get_sources(),
-						'schemas'          => apply_filters(
-							'zionbuilder/admin_page/options_schemas',
-							[
-								'performance' => Performance::get_schema(),
-							]
-						),
 						'appearance'       => [
 							'schema' => [
 								'builder_theme' => [
@@ -278,7 +283,7 @@ class Admin {
 							],
 						],
 						'urls'             => [
-							'logo'        => Whitelabel::get_logo_url(),
+							'logo'        => Utils::get_logo_url(),
 							'pro_logo'    => Utils::get_pro_png_url(),
 							'plugin_root' => Utils::get_file_url(),
 						],
@@ -311,10 +316,10 @@ class Admin {
 
 		$post_instance = Plugin::$instance->post_manager->get_post_instance( $post->ID );
 		if ( $post_instance->is_built_with_zion() ) {
-			/* translators: plugin whitelabel name */
-			$whitelabel_title = sprintf( __( 'Edit with %s', 'zionbuilder' ), Whitelabel::get_title() );
+			/* translators: %s ZionBuilder name */
+			$edit_title = sprintf( __( 'Edit with %s', 'zionbuilder' ), Plugin::PLUGIN_NAME );
 
-			$actions['zionbuilder_edit_link'] = '<a href="' . $post_instance->get_edit_url() . '">' . $whitelabel_title . '</a>';
+			$actions['zionbuilder_edit_link'] = '<a href="' . $post_instance->get_edit_url() . '">' . $edit_title . '</a>';
 		}
 
 		return $actions;
@@ -339,27 +344,23 @@ class Admin {
 
 		// Get the post or auto-save status for editor
 		$post_instance = Plugin::$instance->post_manager->get_post_instance( $post->ID );
-		$editor_status = $post_instance->is_built_with_zion() ? 'active' : 'inactive';
+		/* translators: %s ZionBuilder name */
+		$disable_label = sprintf( __( 'Disable %s', 'zionbuilder' ), Plugin::PLUGIN_NAME );
 
 		?>
-		<div class="znpb-admin-post__edit znpb-admin-post__edit-status--<?php echo esc_attr( $editor_status ); ?>" data-toolbar-item="true">
+		<div class="znpb-admin-post__edit" data-toolbar-item="true">
 
-			<a data-toolbar-item="true" href="#disable_editor" class="znpb-admin-post__edit-button znpb-admin-post__edit-button--deactivate">
-				<span class="znpb-admin-post__edit-button-icon dashicons dashicons-wordpress-alt"></span>
-				<span class="">
-				<?php
-				echo esc_html_e( 'Disable ', 'zionbuilder' ) . esc_html( Whitelabel::get_title() );
-				?>
-				</span>
+			<a data-toolbar-item="true" href="#disable_editor" class="znpb-admin-post__edit-button znpb-admin-post__edit-button--deactivate" title="<?php echo esc_attr( $disable_label ); ?>" aria-label="<?php echo esc_attr( $disable_label ); ?>">
+				<span class="znpb-admin-post__edit-button-icon dashicons dashicons-wordpress-alt" aria-hidden="true"></span>
 			</a>
 
 			<a data-toolbar-item="true" href="<?php echo esc_html( $post_instance->get_edit_url() ); ?>" class="znpb-admin-post__edit-button znpb-admin-post__edit-button--activate">
 				<span class="znpb-admin-post__edit-button-icon znpb-admin-post--builder-mode znpb-editor-icon-wrapper">
 					<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" class="zion-svg-inline zion-icon znpb-editor-icon">
-						<path d="M4 4v42h42V4H4zm5 37V24.5h13.5V41H9zm32 0H27.5V24.5H41V41zm0-21.5H9V9h32v10.5z"/>
+						<path d="M4 4v42h42V4H4zm5 37V24.5h13.5V41H9zm32 0H27.5V24.5H41V41zm0-21.5H9V9h32v10.5z" />
 					</svg>
 				</span>
-				<span class=""><?php echo esc_html_e( 'Edit with ', 'zionbuilder' ) . esc_html( Whitelabel::get_title() ); ?></span>
+				<span class=""><?php echo esc_html_e( 'Edit with ', 'zionbuilder' ) . esc_html( Plugin::PLUGIN_NAME ); ?></span>
 			</a>
 
 		</div>
@@ -375,16 +376,16 @@ class Admin {
 		// Get the post or auto-save status for editor
 		$post_instance = Plugin::$instance->post_manager->get_post_instance( $post->ID );
 		?>
-			<div class="znpb-admin-post__edit-block">
-				<a href="<?php echo esc_html( $post_instance->get_edit_url() ); ?>" class="znpb-admin-post__edit-button znpb-admin-post__edit-button--activate">
-					<span class="znpb-admin-post__edit-button-icon znpb-admin-post--builder-mode znpb-editor-icon-wrapper">
-						<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" class="zion-svg-inline zion-icon znpb-editor-icon">
-							<path d="M4 4v42h42V4H4zm5 37V24.5h13.5V41H9zm32 0H27.5V24.5H41V41zm0-21.5H9V9h32v10.5z"/>
-						</svg>
-					</span>
-					<span class=""><?php echo esc_html_e( 'Edit with ', 'zionbuilder' ) . esc_html( Whitelabel::get_title() ); ?></span>
-				</a>
-			</div>
+		<div class="znpb-admin-post__edit-block">
+			<a href="<?php echo esc_html( $post_instance->get_edit_url() ); ?>" class="znpb-admin-post__edit-button znpb-admin-post__edit-button--activate">
+				<span class="znpb-admin-post__edit-button-icon znpb-admin-post--builder-mode znpb-editor-icon-wrapper">
+					<svg viewBox="0 0 50 50" xmlns="http://www.w3.org/2000/svg" class="zion-svg-inline zion-icon znpb-editor-icon">
+						<path d="M4 4v42h42V4H4zm5 37V24.5h13.5V41H9zm32 0H27.5V24.5H41V41zm0-21.5H9V9h32v10.5z" />
+					</svg>
+				</span>
+				<span class=""><?php echo esc_html_e( 'Edit with ', 'zionbuilder' ) . esc_html( Plugin::PLUGIN_NAME ); ?></span>
+			</a>
+		</div>
 		<?php
 	}
 
@@ -397,23 +398,22 @@ class Admin {
 	 * @return void
 	 */
 	public function add_admin_page() {
-		$zion_logo  = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyMSIgd2lkdGg9IjE4Ij48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTggNS40TDkgLjIuMSA1LjRsNC4yIDIuM0w5IDUuMWw0LjEgMi4zLTEwLjUgNi4zTDkgMTcuM2w0LjgtMi42IDEuNiAxLjFMOSAxOS41bC04LTQuNi4yLTcuM0wwIDYuOXY4LjhsOSA1LjEgOC43LTUtMy45LTIuM0w5IDE2bC00LjEtMi40IDEwLjQtNi4xTDkgMy44IDQuMyA2LjQgMi40IDUuMyA5IDEuNmw3LjkgNC42djcuM2wxLjEuN3oiLz48L3N2Zz4=';
-		$admin_logo = ( Utils::is_pro_active() && Whitelabel::has_custom_logo() ) ? Whitelabel::get_logo_url() : $zion_logo;
+		$zion_logo = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOCAyMSIgd2lkdGg9IjE4Ij48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTggNS40TDkgLjIuMSA1LjRsNC4yIDIuM0w5IDUuMWw0LjEgMi4zLTEwLjUgNi4zTDkgMTcuM2w0LjgtMi42IDEuNiAxLjFMOSAxOS41bC04LTQuNi4yLTcuM0wwIDYuOXY4LjhsOSA1LjEgOC43LTUtMy45LTIuM0w5IDE2bC00LjEtMi40IDEwLjQtNi4xTDkgMy44IDQuMyA2LjQgMi40IDUuMyA5IDEuNmw3LjkgNC42djcuM2wxLjEuN3oiLz48L3N2Zz4=';
 		add_menu_page(
-			Whitelabel::get_title(),
-			Whitelabel::get_title(),
+			Plugin::PLUGIN_NAME,
+			Plugin::PLUGIN_NAME,
 			'manage_options',
-			Whitelabel::get_id(),
+			Plugin::PLUGIN_SLUG,
 			[ $this, 'render_options_page' ],
-			$admin_logo
+			$zion_logo
 		);
 
 		add_submenu_page(
-			Whitelabel::get_id(),
+			Plugin::PLUGIN_SLUG,
 			__( 'Settings', 'zionbuilder' ),
 			__( 'Settings', 'zionbuilder' ),
 			'manage_options',
-			Whitelabel::get_id(),
+			Plugin::PLUGIN_SLUG,
 			[ $this, 'render_options_page' ]
 		);
 	}
@@ -424,10 +424,16 @@ class Admin {
 	 * Will render the admin options page
 	 */
 	public function render_options_page() {
-		echo '<div id="znpb-admin"></div>';
+		echo '<div id="zb-app"></div>';
 	}
 
 	public function set_builder_theme( $classes ) {
+		// admin_body_class runs on every admin screen; the dark styles would restyle WordPress's own pages
+		$screen = get_current_screen();
+		if ( ! $screen || false === strpos( $screen->id, 'zionbuilder' ) ) {
+			return $classes;
+		}
+
 		$builder_theme = Settings::get_value_from_path( 'appearance.builder_theme', 'light' );
 
 		$classes = explode( ' ', $classes );

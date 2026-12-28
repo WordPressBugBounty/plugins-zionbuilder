@@ -2,10 +2,8 @@
 
 namespace ZionBuilder;
 
-use ZionBuilder\Options\Options;
-
 // Prevent direct access
-if (! defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
 
@@ -14,8 +12,8 @@ if (! defined('ABSPATH')) {
  *
  * @package ZionBuilder
  */
-class Permissions
-{
+class Permissions {
+
 	const POST_TYPE_EDIT_PERMISSION    = 'zionbuilder';
 	const USER_EDIT_PERMISSION         = 'zionbuilder';
 	const USER_CONTENT_ONLY_PERMISSION = 'zionbuilder-content';
@@ -39,40 +37,8 @@ class Permissions
 	/**
 	 * Main class constructor
 	 */
-	public function __construct()
-	{
-		add_action('init', [$this, 'add_post_type_support']);
-		add_filter('zionbuilder/admin_page/options_schemas', [$this, 'add_permissions_schema']);
-	}
-
-	public function add_permissions_schema($schemas)
-	{
-		$permissions_schema = new Options('zionbuilder/permissions/schema');
-
-		$permissions_schema->add_option(
-			'allowed_access',
-			[
-				'type'    => 'checkbox_switch',
-				'columns' => 2,
-				'title'   => esc_html__('Allow access to editor', 'zionbuilder'),
-				'default' => false,
-				'layout'  => 'inline',
-
-			]
-		);
-
-		$permissions_schema->add_option(
-			'upgrade_message',
-			[
-				'type'                => 'upgrade_to_pro',
-				'message_title'       => esc_html__('Meet Advanced permissions', 'zionbuilder'),
-				'message_description' => esc_html__('With advanced permissions you can give your users fine grained control over the builder.', 'zionbuilder'),
-				'info_text'           => esc_html__('Click here to learn more about PRO.', 'zionbuilder'),
-			]
-		);
-
-		$schemas['permissions'] = $permissions_schema->get_schema();
-		return $schemas;
+	public function __construct() {
+		add_action( 'init', [ $this, 'add_post_type_support' ] );
 	}
 
 	/**
@@ -80,9 +46,8 @@ class Permissions
 	 *
 	 * @return array
 	 */
-	public static function get_allowed_post_types()
-	{
-		return apply_filters('zionbuilder/permissions/get_allowed_post_types', Settings::get_allowed_post_types());
+	public static function get_allowed_post_types() {
+		return apply_filters( 'zionbuilder/permissions/get_allowed_post_types', Settings::get_allowed_post_types() );
 	}
 
 	/**
@@ -94,17 +59,16 @@ class Permissions
 	 *
 	 * @return void
 	 */
-	public function add_post_type_support()
-	{
+	public function add_post_type_support() {
 		$allowed_post_types = self::get_allowed_post_types();
 
-		if (! is_array($allowed_post_types)) {
+		if ( ! is_array( $allowed_post_types ) ) {
 			return;
 		}
 
 		// Add zion builder capability to post types
-		foreach ($allowed_post_types as $post_type) {
-			add_post_type_support($post_type, self::POST_TYPE_EDIT_PERMISSION);
+		foreach ( $allowed_post_types as $post_type ) {
+			add_post_type_support( $post_type, self::POST_TYPE_EDIT_PERMISSION );
 		}
 	}
 
@@ -120,14 +84,13 @@ class Permissions
 	 *
 	 * @return bool
 	 */
-	public static function allowed_post_type($post_type)
-	{
-		$can_edit_post_type = post_type_supports($post_type, self::POST_TYPE_EDIT_PERMISSION);
+	public static function allowed_post_type( $post_type ) {
+		$can_edit_post_type = post_type_supports( $post_type, self::POST_TYPE_EDIT_PERMISSION );
 
 		/*
 		 * Allow theme and plugins to disable editing functionality for post type
 		 */
-		return apply_filters('zionbuilder/permissions/allowed_post_type', $can_edit_post_type, $post_type);
+		return apply_filters( 'zionbuilder/permissions/allowed_post_type', $can_edit_post_type, $post_type );
 	}
 
 
@@ -136,17 +99,17 @@ class Permissions
 	 *
 	 * @return boolean
 	 */
-	public static function user_allowed_edit()
-	{
+	public static function user_allowed_edit() {
 		$current_user_can_edit = false;
 
 		// Administrators are allowed to edit
-		if (current_user_can('administrator')) {
+		// phpcs:ignore WordPress.WP.Capabilities.RoleFound -- The administrator role always has access
+		if ( current_user_can( 'administrator' ) ) {
 			return true;
 		}
 
 		// Cache the returned value
-		if (null !== self::$current_user_allowed_edit) {
+		if ( null !== self::$current_user_allowed_edit ) {
 			return self::$current_user_allowed_edit;
 		}
 
@@ -155,8 +118,8 @@ class Permissions
 		$user_roles   = (array) $current_user->roles;
 
 		// Check if the user has access to the page builder
-		foreach ($user_roles as $role_id) {
-			if (isset($permissions[$role_id]['allowed_access']) && $permissions[$role_id]['allowed_access']) {
+		foreach ( $user_roles as $role_id ) {
+			if ( isset( $permissions[$role_id]['allowed_access'] ) && $permissions[$role_id]['allowed_access'] ) {
 				$current_user_can_edit = true;
 				break;
 			}
@@ -165,7 +128,7 @@ class Permissions
 		/*
 		 * Allow theme and plugins to disable editing functionality for users
 		 */
-		return apply_filters('zionbuilder/permissions/allowed_current_user', $current_user_can_edit);
+		return apply_filters( 'zionbuilder/permissions/allowed_current_user', $current_user_can_edit );
 	}
 
 
@@ -180,22 +143,42 @@ class Permissions
 	 *
 	 * @return boolean
 	 */
-	public static function can_edit_post($post_id)
-	{
-		$post_id   = absint($post_id);
-		$post_type = get_post_type($post_id);
+	public static function can_edit_post( $post_id ) {
+		$post_id   = absint( $post_id );
+		$post_type = get_post_type( $post_id );
 
-		if (false === $post_type) {
+		if ( false === $post_type ) {
 			return false;
 		}
 
 		// Check permissions
-		$can_edit_post_type = self::allowed_post_type($post_type);
+		$can_edit_post_type = self::allowed_post_type( $post_type );
 		$user_can_edit      = self::user_allowed_edit();
 
 		$can_edit = $can_edit_post_type && $user_can_edit;
 
-		return apply_filters('zionbuilder/permissions/allow_edit', $can_edit, $post_id, $post_type);
+		$can_edit = apply_filters( 'zionbuilder/permissions/allow_edit', $can_edit, $post_id, $post_type );
+
+		// Builder access never gives more than WordPress allows for this post
+		return $can_edit && current_user_can( 'edit_post', $post_id );
+	}
+
+
+	/**
+	 * Checks if the current user can see the content of a post
+	 *
+	 * @param int $post_id
+	 *
+	 * @return boolean
+	 */
+	public static function can_read_post( $post_id ) {
+		$post = get_post( absint( $post_id ) );
+
+		if ( ! $post ) {
+			return false;
+		}
+
+		return 'publish' === $post->post_status || current_user_can( 'read_post', $post->ID );
 	}
 
 
@@ -206,26 +189,24 @@ class Permissions
 	 *
 	 * @return boolean
 	 */
-	public static function current_user_can($permission)
-	{
+	public static function current_user_can( $permission ) {
 		$user_can          = self::user_allowed_edit();
 		$saved_permissions = self::get_user_permissions();
 
-		switch ($permission) {
+		switch ( $permission ) {
 			default:
-				if (isset($saved_permissions[$permission])) {
+				if ( isset( $saved_permissions[$permission] ) ) {
 					return $saved_permissions[$permission];
 				}
 
 				break;
 		}
 
-		return apply_filters('zionbuilder/permissions/user_allowed/' . $permission, $user_can);
+		return apply_filters( 'zionbuilder/permissions/user_allowed/' . $permission, $user_can );
 	}
 
-	public static function get_permission_defaults()
-	{
-		$is_admin = current_user_can('administrator');
+	public static function get_permission_defaults() {
+		$is_admin = current_user_can( 'administrator' ); // phpcs:ignore WordPress.WP.Capabilities.RoleFound -- The administrator role always has access
 		return apply_filters(
 			'zionbuilder/permissions/defaults',
 			[
@@ -234,9 +215,8 @@ class Permissions
 		);
 	}
 
-	public static function get_user_permissions()
-	{
-		if (null !== self::$current_user_permissions) {
+	public static function get_user_permissions() {
+		if ( null !== self::$current_user_permissions ) {
 			return self::$current_user_permissions;
 		}
 
@@ -247,14 +227,14 @@ class Permissions
 		$saved_permissions = [];
 
 		// Check if the user has access to the page builder
-		foreach ($user_roles as $role_id) {
-			if (isset($permissions[$role_id])) {
+		foreach ( $user_roles as $role_id ) {
+			if ( isset( $permissions[$role_id] ) ) {
 				$saved_permissions = $permissions[$role_id];
 				break;
 			}
 		}
 
-		self::$current_user_permissions = apply_filters('zionbuilder/permissions', wp_parse_args($saved_permissions, $defaults));
+		self::$current_user_permissions = apply_filters( 'zionbuilder/permissions', wp_parse_args( $saved_permissions, $defaults ) );
 		return self::$current_user_permissions;
 	}
 }

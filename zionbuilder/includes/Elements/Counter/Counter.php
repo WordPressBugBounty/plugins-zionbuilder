@@ -203,7 +203,6 @@ class Counter extends Element {
 		// Using helper methods will go through caching policy
 		wp_enqueue_script( 'zb-element-counter', Plugin::instance()->scripts->get_script_url( 'elements/Counter/frontend', 'js' ), [], Plugin::instance()->get_version(), true );
 		$this->enqueue_editor_script( Plugin::instance()->scripts->get_script_url( 'elements/Counter/editor', 'js' ) );
-
 	}
 
 	/**
@@ -230,11 +229,13 @@ class Counter extends Element {
 		$before = $options->get_value( 'before' );
 		$after  = $options->get_value( 'after' );
 		$start  = $options->get_value( 'start' );
+		$end    = $options->get_value( 'end', '' );
 
 		if ( ! empty( $before ) ) {
 			printf( '<div class="%s">%s</div>', esc_attr( $this->get_style_classes_as_string( 'before_text_styles', [ 'zb-el-counter__before' ] ) ), wp_kses_post( $before ) );
 		} ?>
-		<div class="zb-el-counter__number"><?php echo wp_kses_post( $start ); ?></div>
+		<div class="zb-el-counter__number" aria-hidden="true"><?php echo wp_kses_post( $start ); ?></div>
+		<span class="zb-el-counter__screenReaderText"><?php echo wp_kses_post( $end ); ?></span>
 		<?php
 
 		if ( ! empty( $after ) ) {

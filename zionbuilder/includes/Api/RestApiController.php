@@ -54,4 +54,19 @@ class RestApiController extends \WP_REST_Controller {
 	public function userCan( $request ) {
 		return apply_filters( 'zionbuilder/rest/user_can', Permissions::user_allowed_edit(), $request );
 	}
+
+	/**
+	 * Default permission check for REST routes: builder access is required.
+	 *
+	 * @param \WP_REST_Request $request The request.
+	 *
+	 * @return true|\WP_Error
+	 */
+	public function get_item_permissions_check( $request ) {
+		if ( ! $this->userCan( $request ) ) {
+			return new \WP_Error( 'rest_forbidden', esc_html__( 'You do not have permissions to view this resource.', 'zionbuilder' ), [ 'status' => $this->authorization_status_code() ] );
+		}
+
+		return true;
+	}
 }

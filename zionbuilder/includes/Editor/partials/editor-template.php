@@ -2,9 +2,8 @@
 
 namespace ZionBuilder;
 
-use ZionBuilder\Whitelabel;
 // Prevent direct access
-if (! defined('ABSPATH')) {
+if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
 
@@ -13,22 +12,22 @@ if (! defined('ABSPATH')) {
 <html <?php language_attributes(); ?> id="znpb-html-app">
 
 <head>
-	<meta charset="<?php bloginfo('charset'); ?>" />
+	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<title>
 		<?php
-		echo esc_attr(Whitelabel::get_title()) . ' | ' . esc_html(get_the_title());
+		echo esc_attr( Plugin::PLUGIN_NAME ) . ' | ' . esc_html( get_the_title() );
 		?>
 	</title>
 	<?php wp_head(); ?>
 
 	<script>
-		var ajaxurl = '<?php echo esc_url(admin_url('admin-ajax.php', 'relative')); ?>';
+		var ajaxurl = '<?php echo esc_url( admin_url( 'admin-ajax.php', 'relative' ) ); ?>';
 	</script>
 </head>
 
-<body class="<?php echo esc_attr(apply_filters('zionbuilder/editor/body_class', '')); ?>">
-	<div id="znpb-app"></div>
+<body class="<?php echo esc_attr( apply_filters( 'zionbuilder/editor/body_class', '' ) ); ?>">
+	<div id="zb-app"></div>
 
 	<?php
 	wp_footer();
@@ -38,7 +37,7 @@ if (! defined('ABSPATH')) {
 	*
 	* @since 1.0.0
 	*/
-	do_action('admin_print_footer_scripts');
+	do_action( 'admin_print_footer_scripts' );
 	?>
 </body>
 

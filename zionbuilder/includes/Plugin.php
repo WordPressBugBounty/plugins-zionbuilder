@@ -2,7 +2,6 @@
 
 namespace ZionBuilder;
 
-use ZionBuilder\CommonJS;
 use ZionBuilder\Shortcodes;
 use ZionBuilder\Renderer;
 use ZionBuilder\BulkActionsData;
@@ -23,7 +22,11 @@ use ZionBuilder\Performance;
 use ZionBuilder\Responsive;
 use ZionBuilder\Assets;
 use ZionBuilder\Modules\Modules;
+use ZionBuilder\SavedContent;
 use ZionBuilder\ThemeStyles;
+use ZionBuilder\DynamicContent\Manager as DynamicContentManager;
+use ZionBuilder\SiteSetup\SiteSetup;
+use ZionBuilder\Account\Account;
 
 // Prevent direct access
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,6 +45,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @package ZionBuilder
  */
 class Plugin {
+	const PLUGIN_NAME = 'Zion Builder';
+	const PLUGIN_SLUG = 'zionbuilder';
+
 	/**
 	 * ZionBuilder instance.
 	 *
@@ -83,14 +89,6 @@ class Plugin {
 	 */
 	private $project_root_url = null;
 
-	/**
-	 * Holds the reference to the instance of the \ZionBuilder\Whitelabel class
-	 *
-	 * @var Whitelabel
-	 *
-	 * @see Plugin::init()
-	 */
-	public $whitelabel = null;
 	/**
 	 * Holds the reference to the instance of the \ZionBuilder\Permissions class
 	 *
@@ -186,6 +184,13 @@ class Plugin {
 	public $import_export = null;
 
 	/**
+	 * Holds the reference to the instance of the \ZionBuilder\SavedContent class
+	 *
+	 * @var SavedContent
+	 */
+	public $saved_content = null;
+
+	/**
 	 * Holds the reference to the instance of the \ZionBuilder\ThemeStyles class
 	 *
 	 * @var ThemeStyles
@@ -234,6 +239,24 @@ class Plugin {
 	public $templates = null;
 
 	/**
+	 * Holds the reference to the dynamic data system (fields registry and parsing)
+	 *
+	 * @var DynamicContentManager
+	 *
+	 * @see Plugin::init()
+	 */
+	public $dynamic_content_manager = null;
+
+	/**
+	 * Account client (site connection to my.zionbuilder.io)
+	 *
+	 * @var Account|null
+	 *
+	 * @see Plugin::init()
+	 */
+	public $account = null;
+
+	/**
 	 * Main class init
 	 *
 	 * Will hook into WP actions to add the plugin functionality
@@ -246,7 +269,6 @@ class Plugin {
 		$this->load_libraries();
 
 		// initiate permissions
-		$this->whitelabel       = new Whitelabel();
 		$this->assets           = new Assets();
 		$this->renderer         = new Renderer();
 		$this->scripts          = new Scripts();
@@ -264,9 +286,12 @@ class Plugin {
 		$this->templates        = new Templates();
 		$this->library          = new Library();
 		$this->theme_styles     = new ThemeStyles();
+		$this->saved_content    = new SavedContent();
+		$this->account          = new Account();
+
+		$this->dynamic_content_manager = new DynamicContentManager();
 
 		new Shortcodes();
-		new CommonJS();
 		new Integrations();
 		new AdminBar();
 		new Upgrader();
@@ -277,6 +302,10 @@ class Plugin {
 		new Performance();
 		new Responsive();
 		new Modules();
+		new SiteSetup();
+
+		// Initialize SelectorMode hooks for cache invalidation
+		SelectorMode::init();
 
 		/*
 		 * ZionBuilder loaded.

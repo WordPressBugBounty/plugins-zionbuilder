@@ -34,13 +34,13 @@ class CustomCode {
 	 * Returns a saved value from DB
 	 *
 	 * @param string $setting_key The key for the value to be returned
-	 * @param mixed $default The value that needs to be returned if no existing value is saved
+	 * @param mixed $default_value The value that needs to be returned if no existing value is saved
 	 *
 	 * @since 2.6.0
 	 *
 	 * @return mixed
 	 */
-	public function get_value( $setting_key, $default = null ) {
+	public function get_value( $setting_key, $default_value = null ) {
 		// We need to clear the cache since the settings are updated
 		Settings::clear_cache();
 		$saved_values = Settings::get_value( 'custom_code', [] );
@@ -49,7 +49,7 @@ class CustomCode {
 			return $saved_values[$setting_key];
 		}
 
-		return $default;
+		return $default_value;
 	}
 
 

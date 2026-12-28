@@ -75,9 +75,20 @@ class Button extends Element {
 			'button_text',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'description' => __( 'Set the button text', 'zionbuilder' ),
 				'title'       => __( 'Button text', 'zionbuilder' ),
 				'default'     => __( 'Press me', 'zionbuilder' ),
+			]
+		);
+
+		$options->add_option(
+			'aria_label',
+			[
+				'type'        => 'text',
+				'description' => __( 'Accessible name for screen readers. Required when the button has no text.', 'zionbuilder' ),
+				'title'       => __( 'Accessible label', 'zionbuilder' ),
+				'default'     => '',
 			]
 		);
 
@@ -375,10 +386,11 @@ class Button extends Element {
 	 * @return void
 	 */
 	public function render( $options ) {
-		$html_tag         = 'span';
+		$html_tag         = 'button';
 		$icon_html        = '';
 		$button_text_html = '';
 		$button_text      = $options->get_value( 'button_text', false );
+		$aria_label       = trim( (string) $options->get_value( 'aria_label', '' ) );
 		$icon             = $options->get_value( 'icon', false );
 		$link             = $options->get_value( 'link', false );
 
@@ -388,7 +400,20 @@ class Button extends Element {
 		if ( ! empty( $link['link'] ) ) {
 			$this->attach_link_attributes( 'button', $link );
 			$html_tag = 'a';
+		} else {
+			$this->render_attributes->add( 'button', 'type', 'button', true );
+		}
 
+		if ( '' === $aria_label && empty( $button_text ) ) {
+			if ( ! empty( $link['title'] ) ) {
+				$aria_label = trim( (string) $link['title'] );
+			} else {
+				$aria_label = __( 'Button', 'zionbuilder' );
+			}
+		}
+
+		if ( '' !== $aria_label ) {
+			$this->render_attributes->add( 'button', 'aria-label', $aria_label, true );
 		}
 
 		if ( ! empty( $icon ) ) {

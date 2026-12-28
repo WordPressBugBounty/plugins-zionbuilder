@@ -80,15 +80,18 @@ class ProgressBars extends Element {
 					[
 						'title'           => esc_html__( 'Bar 1', 'zionbuilder' ),
 						'fill_percentage' => 50,
+						'tooltip_symbol'  => '%',
 					],
 					[
 						'title'           => esc_html__( 'Bar 2', 'zionbuilder' ),
 						'fill_percentage' => 80,
+						'tooltip_symbol'  => '%',
 					],
 				],
 				'add_template'       => [
 					'title'           => esc_html__( 'Progress Bar', 'zionbuilder' ),
 					'fill_percentage' => 50,
+					'tooltip_symbol'  => '%',
 				],
 			]
 		);
@@ -97,6 +100,7 @@ class ProgressBars extends Element {
 			'title',
 			[
 				'type'        => 'text',
+				'ai_copy'     => true,
 				'title'       => esc_html__( 'Title', 'zionbuilder' ),
 				'description' => esc_html__( 'Set the desired bar title', 'zionbuilder' ),
 			]
@@ -151,6 +155,7 @@ class ProgressBars extends Element {
 				'type'             => 'select',
 				'title'            => esc_html__( 'Select the desired bar style', 'zionbuilder' ),
 				'default'          => 'square',
+				'layout'           => 'inline',
 				'options'          => [
 					[
 						'name' => esc_html__( 'Square', 'zionbuilder' ),
@@ -170,6 +175,37 @@ class ProgressBars extends Element {
 						'tag_id'    => 'single-bar',
 						'attribute' => 'class',
 						'value'     => 'zb-el-progressBars__barTrack--{{VALUE}}',
+					],
+				],
+			]
+		);
+
+		$bars->add_option(
+			'tooltip_symbol',
+			[
+				'type'        => 'text',
+				'title'       => esc_html__( 'Tooltip symbol', 'zionbuilder' ),
+				'description' => esc_html__( 'Symbol shown after the percentage in the tooltip for this bar', 'zionbuilder' ),
+				'default'     => '%',
+				'layout'      => 'inline',
+			]
+		);
+
+		$options->add_option(
+			'tooltip_visibility',
+			[
+				'type'        => 'select',
+				'title'       => esc_html__( 'Tooltip visibility', 'zionbuilder' ),
+				'description' => esc_html__( 'Choose when the percentage tooltip is shown', 'zionbuilder' ),
+				'default'     => 'always',
+				'options'     => [
+					[
+						'id'   => 'always',
+						'name' => esc_html__( 'Always', 'zionbuilder' ),
+					],
+					[
+						'id'   => 'hover',
+						'name' => esc_html__( 'On hover', 'zionbuilder' ),
 					],
 				],
 			]
@@ -262,6 +298,15 @@ class ProgressBars extends Element {
 				'selector' => '{{ELEMENT}} .zb-el-progressBars__barTitle',
 			]
 		);
+
+		$this->register_style_options_element(
+			'tooltip_styles',
+			[
+				'title'      => esc_html__( 'Tooltip styles', 'zionbuilder' ),
+				'selector'   => '{{ELEMENT}} .zb-el-progressBars__tooltip',
+				'render_tag' => 'tooltip_styles',
+			]
+		);
 	}
 
 	/**
@@ -296,7 +341,15 @@ class ProgressBars extends Element {
 	 */
 	public function before_render( $options ) {
 		$this->set_wrapper_tag( 'ul' );
+
+		$visibility = $options->get_value( 'tooltip_visibility', 'always' );
+		$this->render_attributes->add(
+			'wrapper',
+			'class',
+			'zb-el-progressBars--tooltip-' . sanitize_html_class( $visibility )
+		);
 	}
+
 	/**
 	 * Renders the element based on options
 	 *
@@ -324,25 +377,38 @@ class ProgressBars extends Element {
 			'title'           => '',
 			'fill_percentage' => 50,
 			'bar_style'       => 'square',
+			'tooltip_symbol'  => '%',
 		];
 
 		$settings        = wp_parse_args( $bar_settings, $defaults );
 		$title           = $settings['title'];
 		$fill_percentage = $settings['fill_percentage'];
+		$tooltip_symbol  = isset( $settings['tooltip_symbol'] ) ? (string) $settings['tooltip_symbol'] : '%';
+		$bar_label       = ! empty( $title ) ? wp_strip_all_tags( $title ) : __( 'Progress', 'zionbuilder' );
 
-		ob_start(); ?>
+		ob_start();
+		?>
 
 		<?php if ( ! empty( $title ) ) : ?>
-		<h5  <?php echo $this->render_attributes->get_attributes_as_string( 'title_styles', [ 'class' => 'zb-el-progressBars__barTitle' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
->
+		<h5 <?php echo $this->render_attributes->get_attributes_as_string( 'title_styles', [ 'class' => 'zb-el-progressBars__barTitle' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 			<?php echo wp_kses_post( $title ); ?>
 		</h5>
 		<?php endif; ?>
 		<span class="zb-el-progressBars__barTrack">
 			<span
 				class="zb-el-progressBars__barProgress"
+				role="progressbar"
+				aria-valuemin="0"
+				aria-valuemax="100"
+				aria-valuenow="<?php echo esc_attr( $fill_percentage ); ?>"
+				aria-label="<?php echo esc_attr( $bar_label ); ?>"
 				data-width="<?php echo esc_attr( $fill_percentage ); ?>"
 			>
+				<span
+					<?php echo $this->render_attributes->get_attributes_as_string( 'tooltip_styles', [ 'class' => 'zb-el-progressBars__tooltip' ] ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+				>
+					<?php echo esc_html( $fill_percentage . $tooltip_symbol ); ?>
+				</span>
 			</span>
 		</span>
 		<?php

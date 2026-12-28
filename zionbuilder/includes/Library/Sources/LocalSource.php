@@ -4,6 +4,7 @@ namespace ZionBuilder\Library\Sources;
 
 use ZionBuilder\Plugin;
 use ZionBuilder\Nonces;
+use ZionBuilder\Permissions;
 use ZionBuilder\Templates;
 
 class LocalSource extends BaseSource {
@@ -20,6 +21,26 @@ class LocalSource extends BaseSource {
 		return self::TYPE_LOCAL;
 	}
 
+	/**
+	 * The post type of the items in this source
+	 *
+	 * @return string
+	 */
+	public function get_item_post_type() {
+		return Templates::TEMPLATE_POST_TYPE;
+	}
+
+	/**
+	 * Checks if a post is an item of this source that the current user can see.
+	 * Published items are visible to everyone the source itself is shared with.
+	 *
+	 * @param integer $item_id
+	 *
+	 * @return boolean
+	 */
+	public function can_read_item( $item_id ) {
+		return $this->get_item_post_type() === get_post_type( $item_id ) && Permissions::can_read_post( $item_id );
+	}
 
 	/**
 	 * Returns a list of template items
@@ -41,6 +62,10 @@ class LocalSource extends BaseSource {
 		$templates = Plugin::$instance->templates->get_templates();
 
 		foreach ( $templates as $template ) {
+			if ( ! $this->can_read_item( $template->ID ) ) {
+				continue;
+			}
+
 			$template_instance = Plugin::$instance->post_manager->get_post_instance( $template->ID );
 			$templates_list[]  = $template_instance->get_data_for_api();
 		}
@@ -62,7 +87,7 @@ class LocalSource extends BaseSource {
 	 */
 	public function get_item( $item_id ) {
 		//return the post based on id
-		$template_instance = Plugin::$instance->post_manager->get_post_instance( $item_id );
+		$template_instance = $this->can_read_item( $item_id ) ? Plugin::$instance->post_manager->get_post_instance( $item_id ) : false;
 
 		// check if the id is valid
 		if ( ! $template_instance ) {
@@ -81,7 +106,7 @@ class LocalSource extends BaseSource {
 	 */
 	public function export_item( $item_id ) {
 		// retrieves the template data
-		$post_instance = Plugin::$instance->post_manager->get_post_instance( $item_id );
+		$post_instance = $this->can_read_item( $item_id ) ? Plugin::$instance->post_manager->get_post_instance( $item_id ) : false;
 
 		if ( ! $post_instance ) {
 			return new \WP_Error( 'export_item', __( 'Could not return the post instance', 'zionbuilder' ) );
@@ -107,7 +132,7 @@ class LocalSource extends BaseSource {
 	 *
 	 * @param array $item_data
 	 *
-	 * @return \WP_Error|array The inserted template data or WP_Error in case of failure
+	 * @return \WP_Error|\ZionBuilder\Post\BasePostType The inserted template or WP_Error in case of failure
 	 */
 	public function create_item( $item_data ) {
 		$item_data = wp_parse_args(
@@ -149,7 +174,7 @@ class LocalSource extends BaseSource {
 	 */
 	public function insert_item( $item_id ) {
 		// Insert using id
-		$post_instance = Plugin::$instance->post_manager->get_post_instance( $item_id );
+		$post_instance = $this->can_read_item( $item_id ) ? Plugin::$instance->post_manager->get_post_instance( $item_id ) : false;
 
 		if ( ! $post_instance ) {
 			return new \WP_Error( 'zionbuilder-error', __( 'Could not return the post instance', 'zionbuilder' ) );
